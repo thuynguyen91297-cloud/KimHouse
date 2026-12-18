@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Menu Tết 2027 - KIM'S HOUSE Handmade</title>
+<style>
+:root{--cream:#fff5d9;--paper:#fffdf6;--red:#8c0b0b;--red-d:#5c0404;--gold:#d99b26;--gold-l:#f6e3b4;--ink:#2c1e16;--mute:#7a5f4f;--line:rgba(140,11,11,.16);--green:#1b7a3d}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--cream);color:var(--ink);padding-bottom:92px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.serif{font-family:Georgia,'Times New Roman',serif}
+.hero{background:var(--red-d);color:#fff6e0;text-align:center;padding:28px 16px 30px;border-bottom:4px solid var(--gold)}
+.hero .meta{font-size:.9rem;opacity:.9;display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap}
+.hero .brand{font-size:1.25rem;font-style:italic;color:var(--gold-l);margin-top:10px}
+.hero h1{font-size:clamp(2.2rem,8vw,3.6rem);letter-spacing:2px;line-height:1.1;margin-top:2px}
+.hero p{margin-top:10px;font-size:.95rem;opacity:.92}
+.bar{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar-in{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.search{width:100%;padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:7px 15px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;color:var(--red)}
+.tab.on{background:var(--red);color:#fff;border-color:var(--red)}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px}
+.sec{margin-bottom:28px;scroll-margin-top:120px}
+.sec h2{font-size:1.5rem;color:var(--red);display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid var(--gold)}
+.sec h2 small{font-family:'Segoe UI',sans-serif;font-size:.8rem;color:var(--mute);font-weight:600;margin-left:auto}
+.list{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:700px){.list{grid-template-columns:1fr}}
+.dish{background:#fff;border:1.5px solid var(--line);border-radius:14px;display:flex;flex-direction:column;position:relative}
+.dish.in{border-color:var(--green);box-shadow:0 0 0 2px rgba(27,122,61,.15)}
+.dish{padding:0;overflow:hidden}
+.dish-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.dish-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dish h3{font-size:1.05rem}
+.thumb{aspect-ratio:4/3;background:linear-gradient(135deg,#ffe8c8,#f6e3b4);display:grid;place-items:center;font-size:3.2rem;overflow:hidden;position:relative}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.thumb.sm{width:46px;height:46px;aspect-ratio:auto;font-size:1.4rem;border-radius:8px;flex:none}
+.thumb.big{border-radius:12px;margin:14px 0 4px;aspect-ratio:16/10}
+.thumb .badge-in{position:absolute;top:8px;left:8px;background:var(--green);color:#fff;font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px}
+.namecell{display:flex;gap:10px;align-items:flex-start}
+.price{text-align:right;font-weight:800;color:var(--red);line-height:1.2;white-space:nowrap}
+.price small{display:block;font-weight:600;color:var(--mute);font-size:.72rem}
+.ing{display:flex;flex-wrap:wrap;gap:5px}
+.ing span{background:#fff3d6;border:1px solid var(--line);padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600;color:#5a3a28}
+.dish-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.tag-in{font-size:.82rem;font-weight:700;color:var(--green)}
+.btn{border:none;border-radius:10px;padding:9px 16px;font-weight:800}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--red-d)}
+.btn-gold{background:var(--gold);color:#440606}
+.btn-line{background:#fff;border:1.5px solid var(--red);color:var(--red)}
+.btn-green{background:var(--green);color:#fff}
+.btn-block{width:100%;padding:13px}
+.empty{text-align:center;color:var(--mute);padding:30px 0}
+.note{background:var(--red-d);color:#fff6e0;border:2px solid var(--gold);border-radius:16px;padding:16px;text-align:center;line-height:1.8}
+.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:linear-gradient(135deg,var(--red-d),var(--red));color:#fff6e0;border-top:2px solid var(--gold);padding:10px 16px}
+.cartbar-in{max-width:980px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cartbar .sum small{display:block;opacity:.85;font-size:.78rem}
+.cartbar .sum strong{font-size:1.15rem}
+.modal{position:fixed;inset:0;background:rgba(20,5,5,.65);display:none;align-items:flex-end;justify-content:center;z-index:100}
+.modal.open{display:flex}
+@media(min-width:700px){.modal{align-items:center;padding:16px}}
+.sheet{background:var(--paper);border:2px solid var(--gold);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:20px;position:relative;animation:up .2s ease-out}
+.sheet.wide{max-width:760px}
+@media(min-width:700px){.sheet{border-radius:20px}}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}html{scroll-behavior:auto}}
+.x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:20px;line-height:1}
+.sheet h2{color:var(--red);padding-right:40px}
+.lbl{font-weight:700;font-size:.9rem;margin:14px 0 6px;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{padding:8px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700}
+.opt.on{background:var(--red);color:#fff;border-color:var(--red)}
+.field{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);font:inherit;background:#fff;margin-top:8px}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.qty button{width:36px;height:36px;border:none;background:#fff3d6;color:var(--red);font-size:1.2rem;font-weight:800}
+.qty span{min-width:38px;text-align:center;font-weight:800}
+.qty.sm button{width:28px;height:28px;font-size:1rem}
+.qty.sm span{min-width:30px}
+.est{display:flex;justify-content:space-between;align-items:center;background:#fdecec;padding:11px 14px;border-radius:12px;margin:16px 0 12px;font-weight:700}
+.est strong{font-size:1.25rem;color:var(--red)}
+.est small{display:block;font-weight:500;color:var(--mute)}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border-radius:12px;border:1.5px solid var(--line);background:#fff}
+table{width:100%;border-collapse:collapse;min-width:560px;font-size:.92rem}
+th{background:var(--red);color:#fff;text-align:left;padding:10px;font-weight:700;white-space:nowrap}
+td{padding:10px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:#fffaf0}
+.r{text-align:right;white-space:nowrap}
+.c{text-align:center;white-space:nowrap}
+td .nm{font-weight:700}
+td .nt{font-size:.82rem;color:var(--mute);font-style:italic}
+td .sub{font-size:.8rem;color:var(--mute)}
+tfoot td{background:var(--gold-l);font-weight:800;border-top:2px solid var(--gold);font-size:1rem}
+.act{display:flex;gap:6px;justify-content:center}
+.ib{border:none;border-radius:8px;padding:5px 9px;font-weight:700;font-size:.82rem;background:#fff3d6;color:var(--red)}
+.ib.del{background:#fdecec}
+.row2{display:flex;gap:10px;margin-top:6px}
+.row2 .btn{flex:1}
+.hint{font-size:.85rem;color:var(--mute);margin-top:8px}
+textarea.out{width:100%;min-height:170px;font-family:ui-monospace,Menlo,monospace;font-size:.82rem;padding:10px;border-radius:10px;border:1.5px solid var(--line);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#2c1e16;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+
+.foot{text-align:center;margin-top:14px}
+.foot a{color:var(--mute);font-size:.8rem;text-decoration:underline;cursor:pointer}
+.admin{position:fixed;inset:0;background:var(--cream);z-index:80;overflow:auto}
+.admin[hidden],#backAdm[hidden]{display:none}
+.adm-top{position:sticky;top:0;z-index:5;background:var(--red-d);color:#fff6e0;border-bottom:3px solid var(--gold);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.adm-top small{display:block;opacity:.85}
+.adm-top .btn{padding:8px 12px}
+.adm-body{max-width:1100px;margin:0 auto;padding:16px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools .btn{padding:8px 13px}
+.ti{width:100%;min-width:90px;padding:7px 9px;border-radius:8px;border:1.5px solid var(--line);font:inherit;background:#fff}
+.ti.num{min-width:110px;text-align:right}
+.adm-body table{min-width:820px}
+tr.off td{opacity:.55}
+td .sub.new{color:#b45309;font-weight:700}
+.neg{color:#c0152f;font-weight:800}
+.pos{color:var(--green);font-weight:700}
+.panel{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:.92rem}
+.panel input.ti{width:80px;min-width:0;display:inline-block;text-align:center}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="meta"><span>📍 28 Nguyễn Sỹ Sách - TP. Vinh</span><span>📞 0945342620</span></div>
+  <div class="brand serif">KIM’S HOUSE Handmade</div>
+  <h1 class="serif">MENU TẾT 2027</h1>
+  <p>Chọn món, chọn khối lượng, ghi chú theo ý bạn rồi gửi danh sách cho cửa hàng.</p>
+</header>
+
+<div class="bar"><div class="bar-in">
+  <input class="search" id="q" type="search" placeholder="Tìm món (vd: bò khô, macca, matcha…)" aria-label="Tìm món" />
+  <div class="tabs" id="tabs"></div>
+</div></div>
+
+<main class="wrap">
+  <div id="menu"></div>
+  <div class="note">🧧 Bánh + Kẹo đóng gói rời từng chiếc · Túi/hộp 200g-300g-500g · Phụ thu hộp nhựa nắp PET: <strong>10.000đ</strong> · Sỉ &gt;10kg / CTV &gt;5kg</div>
+<p class="foot"><a id="staffLink">Đăng nhập nhân sự</a></p>
+</main>
+
+<div class="cartbar"><div class="cartbar-in">
+  <div class="sum"><small id="cCount">Giỏ hàng trống</small><strong id="cTotal">0đ</strong></div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-gold" id="viewCart">🛒 Xem giỏ hàng</button>
+  </div>
+</div></div>
+
+<!-- Chọn / sửa món -->
+<div class="modal" id="dishModal"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mName">
+  <button class="x" data-close="dishModal" aria-label="Đóng">×</button>
+  <small id="mCat" style="color:var(--mute);font-weight:700"></small>
+  <h2 class="serif" id="mName"></h2>
+  <div id="mThumb"></div>
+  <div class="ing" id="mIng" style="margin-top:8px"></div>
+
+  <span class="lbl">Loại đóng gói</span>
+  <div class="opts" id="packOpts">
+    <button class="opt on" data-v="Túi Zip">Túi Zip (0đ)</button>
+    <button class="opt" data-v="Hộp nhựa">Hộp nhựa (+10.000đ)</button>
+  </div>
+
+  <span class="lbl">Khối lượng mỗi phần</span>
+  <div class="opts" id="wOpts">
+    <button class="opt on" data-v="250">250g</button>
+    <button class="opt" data-v="500">500g</button>
+    <button class="opt" data-v="1000">1 kg</button>
+    <button class="opt" data-v="other">Khác</button>
+  </div>
+  <input class="field" type="number" id="customG" min="50" step="50" placeholder="Nhập số gram (từ 50g, vd: 300)" style="display:none" />
+
+  <span class="lbl">Số lượng (số phần)</span>
+  <div class="qty"><button id="qMinus" aria-label="Giảm">−</button><span id="qVal">1</span><button id="qPlus" aria-label="Tăng">+</button></div>
+
+  <label class="lbl" for="mNote">Ghi chú cho món này (không bắt buộc)</label>
+  <textarea class="field" id="mNote" rows="2" maxlength="200" placeholder="vd: ít ngọt, cay vừa, gói quà tặng…" style="margin-top:0"></textarea>
+
+  <div class="est"><div>Giá dự kiến<small id="mUnit"></small></div><strong id="mEst">0đ</strong></div>
+  <button class="btn btn-red btn-block" id="saveBtn">Thêm vào giỏ hàng</button>
+</div></div>
+
+<!-- Giỏ hàng -->
+<div class="modal" id="cartModal"><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+  <button class="x" data-close="cartModal" aria-label="Đóng">×</button>
+  <h2 class="serif" id="cartTitle">Giỏ hàng của bạn</h2>
+  <div id="cartBody"></div>
+</div></div>
+
+<!-- Xác nhận -->
+<div class="modal" id="outModal"><div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="outTitle">
+  <button class="x" data-close="outModal" aria-label="Đóng">×</button>
+  <h2 class="serif" id="outTitle">Xác nhận đơn hàng</h2>
+  <p class="hint">Kiểm tra lại danh sách, rồi bấm “Copy” và gửi cho cửa hàng (Zalo/Messenger/SMS: 0945342620).</p>
+  <div id="outTable"></div>
+  <details><summary style="cursor:pointer;font-weight:700;margin-top:4px">Xem nội dung sẽ được copy</summary><textarea class="out" id="outText" readonly></textarea></details>
+  <div class="row2" style="margin-top:14px">
+    <button class="btn btn-line" id="backCart">← Sửa giỏ hàng</button>
+    <button class="btn btn-green" id="copyBtn">Copy danh sách</button>
+  </div>
+</div></div>
+
+<div class="modal" id="loginModal"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lgT" style="max-width:380px">
+  <button class="x" data-close="loginModal" aria-label="Đóng">×</button>
+  <h2 class="serif" id="lgT">Đăng nhập nhân sự</h2>
+  <label class="lbl" for="lgRole">Vai trò</label>
+  <select class="field" id="lgRole" style="margin-top:0"><option value="bep">👩‍🍳 Bếp</option><option value="daily">🏪 Đại lý cấp 1</option></select>
+  <label class="lbl" for="lgPw">Mật khẩu</label>
+  <input class="field" type="password" id="lgPw" autocomplete="off" style="margin-top:0" />
+  <p id="lgErr" class="neg" style="margin-top:8px;min-height:1.3em"></p>
+  <button class="btn btn-red btn-block" id="lgGo">Đăng nhập</button>
+</div></div>
+
+<div class="admin" id="admin" hidden>
+  <div class="adm-top"><div><strong id="admTitle" style="font-size:1.15rem"></strong><small id="admSub"></small></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-gold" id="admPreview">👁 Xem menu khách</button><button class="btn btn-line" id="admOut">Đăng xuất</button></div></div>
+  <div class="adm-body" id="admBody"></div>
+</div>
+<button class="btn btn-red" id="backAdm" hidden style="position:fixed;top:10px;right:10px;z-index:90;box-shadow:0 4px 14px rgba(0,0,0,.3)">← Về trang quản lý</button>
+<input type="file" id="fileIn" accept=".json,application/json" hidden />
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="menu-data.js"></script>
+<script>
+const DEFAULT_SRC=[
+ {cat:'Không Kiêng',icon:'🥥',items:[
+  ['Mứt dừa non đường phèn',240000,'Cơm dừa non|Đường phèn|Sữa đặc|Vị tự nhiên'],
+  ['Quy hành phomai',270000,'Bột mì|Bơ lạt|Hành lá|Phô mai|Sữa bột'],
+  ['Bánh dứa mini',260000,'Vỏ bánh bơ sữa|Mứt dứa tươi|Mạch nha|Trứng gà'],
+  ['Quy kẹp marshmallow',290000,'Bánh quy mặn|Marshmallow|Bơ lạt|Sữa bột']]},
+ {cat:'Kẹo Healthy',icon:'🍬',items:[
+  ['Macca phúc bồn tử',450000,'Hạt macca|Phúc bồn tử sấy|Sữa bột|Bơ lạt'],
+  ['Táo đỏ mè đen macca',420000,'Táo đỏ|Hạt macca|Mè đen rang|Sữa bột'],
+  ['Nougat mềm mix vị',360000,'Marshmallow|Sữa bột|Hạnh nhân & điều|Trái cây sấy'],
+  ['Sữa chua xoài',340000,'Sữa chua sấy|Xoài sấy dẻo|Hạt dinh dưỡng|Bơ lạt'],
+  ['Sữa chua matcha mận đen',350000,'Matcha|Sữa chua|Mận đen sấy|Hạt điều']]},
+ {cat:'Thịt khô',icon:'🥩',items:[
+  ['Bò khô xé sợi nhỏ',580000,'Thịt bò tươi|Sả, tỏi, ớt|Ngũ vị hương|Gia vị'],
+  ['Bò khô sợi ngũ vị',580000,'Thịt bò xé sợi|Ngũ vị hương|Sả, gừng, tỏi, ớt'],
+  ['Bò khô miếng ngũ vị',600000,'Thịt bò miếng|Ngũ vị hương|Sả, nghệ, ớt|Mật ong'],
+  ['Bò khô miếng sa tế',600000,'Thịt bò miếng|Sa tế cay|Tỏi băm|Sả & ớt'],
+  ['Lợn khô',380000,'Thịt nạc thăn heo|Sả, tỏi, ớt|Ngũ vị hương']]},
+ {cat:'Bánh Healthy',icon:'🍪',items:[
+  ['Quy dừa hạt chia',320000,'Bột yến mạch|Dừa sấy|Hạt chia|Mật ong'],
+  ['Quy socola macca',380000,'Bột cacao|Hạt macca|Yến mạch|Socola đen'],
+  ['Quy brownie hạnh nhân',360000,'Hạnh nhân lát|Socola đen|Trứng gà|Bột nguyên cám'],
+  ['Quy hành phomai / Mè đen',330000,'Bột nguyên cám|Hành / mè đen|Phô mai|Dầu dừa'],
+  ['Bông tuyết mix vị',350000,'Bánh quy|Marshmallow|Điều & hạnh nhân|Trái cây sấy']]}
+];
+const ICONS=Object.fromEntries(DEFAULT_SRC.map(m=>[m.cat,m.icon]));
+const icon=c=>ICONS[c]||'🧧';
+const H=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const PW={bep:'od8gm8it5s',daily:'25ckbjy25f2'};
+function defaultDB(){let n=0;const items=[],sell={};DEFAULT_SRC.forEach(m=>m.items.forEach(d=>{const id='m'+(++n);items.push({id,name:d[0],cat:m.cat,ing:d[2],cost:d[1],on:true});sell[id]={price:d[1],show:true}}));return{items,sell}}
+const publicFrom=db=>db.items.filter(x=>x.on&&db.sell[x.id]&&db.sell[x.id].show).map(x=>({name:x.name,cat:x.cat,ing:x.ing,price:db.sell[x.id].price}));
+function buildMenu(list){const g=[];list.forEach(d=>{let m=g.find(x=>x.cat===d.cat);if(!m){m={cat:d.cat,icon:icon(d.cat),items:[]};g.push(m)}m.items.push([d.name,d.price,d.ing])});return g}
+let MENU=[];
+const BOX=10000, KEY='kims-tet-2027-cart';
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('vi-VN').format(Math.round(n))+'đ';
+const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const IMG_DIR='images/';
+const thumb=(name,cat,cls,extra)=>`<div class="thumb ${cls||''}"><span aria-hidden="true">${icon(cat)}</span><img src="${IMG_DIR+slug(name)}.jpg" alt="${esc(name)}" loading="lazy" data-ph="1">${extra||''}</div>`;
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.ph)i.remove()},true);
+const wl=g=>g>=1000?(g/1000).toString().replace('.',',')+' kg':g+'g';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cart=[],cur=null,editIdx=-1,pack='Túi Zip',wMode='250',qty=1,activeCat='all',query='';
+try{cart=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){cart=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cart))}catch(e){}};
+const unit=(price,g,pk)=>price*g/1000+(pk==='Hộp nhựa'?BOX:0);
+const line=x=>x.unit*x.qty;
+const total=()=>cart.reduce((s,x)=>s+line(x),0);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---------- Menu ---------- */
+function renderTabs(){
+  $('tabs').innerHTML=[{cat:'Tất cả',v:'all'},...MENU.map(m=>({cat:m.icon+' '+m.cat,v:m.cat}))]
+    .map(t=>`<button class="tab ${t.v===activeCat?'on':''}" data-cat="${esc(t.v)}">${esc(t.cat)}</button>`).join('');
+}
+function renderMenu(){
+  const q=query.trim().toLowerCase();let html='';
+  MENU.forEach(m=>{
+    if(activeCat!=='all'&&activeCat!==m.cat)return;
+    const items=m.items.map((d,i)=>({d,i})).filter(({d})=>!q||(d[0]+' '+d[2]).toLowerCase().includes(q));
+    if(!items.length)return;
+    html+=`<section class="sec"><h2 class="serif"><span>${m.icon}</span>${esc(m.cat)}<small>${items.length} món</small></h2><div class="list">`+
+    items.map(({d,i})=>{
+      const n=cart.filter(x=>x.name===d[0]).reduce((s,x)=>s+x.qty,0);
+      return `<article class="dish ${n?'in':''}">${thumb(d[0],m.cat,'',n?`<span class="badge-in">✓ Đã chọn ${n}</span>`:'')}
+      <div class="dish-body"><div class="dish-head"><h3>${esc(d[0])}</h3>
+      <div class="price">${new Intl.NumberFormat('vi-VN').format(d[1])}đ<small>/ kg</small></div></div>
+      <div class="ing">${d[2].split('|').map(s=>`<span>${esc(s)}</span>`).join('')}</div>
+      <div class="dish-foot"><span></span>
+      <button class="btn btn-red" data-cat-name="${esc(m.cat)}" data-i="${i}">${n?'+ Thêm nữa':'+ Chọn món'}</button></div></div></article>`}).join('')+`</div></section>`;
+  });
+  $('menu').innerHTML=html||'<div class="empty">Không tìm thấy món phù hợp. Thử từ khóa khác nhé.</div>';
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;activeCat=b.dataset.cat;renderTabs();renderMenu();scrollTo({top:0})});
+$('q').addEventListener('input',e=>{query=e.target.value;renderMenu()});
+$('menu').addEventListener('click',e=>{
+  const b=e.target.closest('[data-i]');if(!b)return;
+  const m=MENU.find(x=>x.cat===b.dataset.catName),d=m.items[+b.dataset.i];
+  openDish({cat:m.cat,name:d[0],price:d[1],ing:d[2]},-1);
+});
+
+/* ---------- Modal chọn / sửa ---------- */
+const grams=()=>{if(wMode==='other'){const v=Number($('customG').value);return v>=50?v:0}return Number(wMode)};
+function setOpts(box,val){[...box.children].forEach(b=>b.classList.toggle('on',b.dataset.v===val))}
+function openDish(d,idx){
+  cur=d;editIdx=idx;
+  const it=idx>=0?cart[idx]:null;
+  pack=it?it.pack:'Túi Zip';qty=it?it.qty:1;
+  const std=it&&['250','500','1000'].includes(String(it.g));
+  wMode=it?(std?String(it.g):'other'):'250';
+  $('customG').style.display=wMode==='other'?'block':'none';
+  $('customG').value=it&&!std?it.g:'';
+  $('mCat').textContent=d.cat;$('mName').textContent=d.name;
+  $('mThumb').innerHTML=thumb(d.name,d.cat,'big');
+  $('mIng').innerHTML=d.ing.split('|').map(s=>`<span>${esc(s)}</span>`).join('');
+  $('mNote').value=it?it.note:'';
+  setOpts($('packOpts'),pack);setOpts($('wOpts'),wMode);
+  $('saveBtn').textContent=it?'Lưu thay đổi':'Thêm vào giỏ hàng';
+  upd();openM('dishModal');
+}
+function upd(){
+  $('qVal').textContent=qty;
+  const g=grams(),u=g?unit(cur.price,g,pack):0;
+  $('mUnit').textContent=g?`${fmt(u)} / phần ${wl(g)}`:'Chọn khối lượng';
+  $('mEst').textContent=fmt(u*qty);
+}
+$('packOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;pack=b.dataset.v;setOpts($('packOpts'),pack);upd()});
+$('wOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;wMode=b.dataset.v;setOpts($('wOpts'),wMode);
+  $('customG').style.display=wMode==='other'?'block':'none';if(wMode==='other')$('customG').focus();upd()});
+$('customG').addEventListener('input',upd);
+$('qMinus').addEventListener('click',()=>{if(qty>1){qty--;upd()}});
+$('qPlus').addEventListener('click',()=>{if(qty<99){qty++;upd()}});
+$('saveBtn').addEventListener('click',()=>{
+  const g=grams();if(!g){toast('Vui lòng chọn hoặc nhập khối lượng từ 50g trở lên');return}
+  const it={name:cur.name,cat:cur.cat,price:cur.price,ing:cur.ing,pack,g,qty,note:$('mNote').value.trim(),unit:unit(cur.price,g,pack)};
+  if(editIdx>=0){cart[editIdx]=it;toast('Đã cập nhật món trong giỏ')}
+  else{
+    const same=cart.find(x=>x.name===it.name&&x.pack===it.pack&&x.g===it.g&&x.note===it.note);
+    if(same)same.qty+=it.qty;else cart.push(it);
+    toast('Đã thêm “'+it.name+'” vào giỏ hàng');
+  }
+  save();sync();closeM('dishModal');
+  if(editIdx>=0){renderCart();openM('cartModal')}
+});
+
+/* ---------- Giỏ hàng ---------- */
+function sync(){
+  const n=cart.reduce((s,x)=>s+x.qty,0);
+  $('cCount').textContent=n?`${cart.length} món · ${n} phần`:'Giỏ hàng trống';
+  $('cTotal').textContent=fmt(total());
+  renderMenu();
+}
+function tableHTML(editable){
+  const rows=cart.map((x,i)=>`<tr>
+    <td class="c">${i+1}</td>
+    <td><div class="namecell">${editable?thumb(x.name,x.cat,'sm'):''}<div><div class="nm">${esc(x.name)}</div>${x.note?`<div class="nt">Ghi chú: ${esc(x.note)}</div>`:''}</div></div></td>
+    <td>${esc(x.pack)}<div class="sub">${wl(x.g)}/phần</div></td>
+    <td class="c">${editable?`<div class="qty sm"><button data-a="minus" data-i="${i}" aria-label="Giảm">−</button><span>${x.qty}</span><button data-a="plus" data-i="${i}" aria-label="Tăng">+</button></div>`:x.qty}</td>
+    <td class="r">${fmt(x.unit)}</td>
+    <td class="r"><strong>${fmt(line(x))}</strong></td>
+    ${editable?`<td><div class="act"><button class="ib" data-a="edit" data-i="${i}">Sửa</button><button class="ib del" data-a="del" data-i="${i}">Xóa</button></div></td>`:''}
+  </tr>`).join('');
+  return `<div class="tbl-wrap"><table><thead><tr><th class="c">#</th><th>Món / ghi chú</th><th>Đóng gói</th><th class="c">SL</th><th class="r">Đơn giá</th><th class="r">Thành tiền</th>${editable?'<th class="c">Thao tác</th>':''}</tr></thead>
+  <tbody>${rows}</tbody><tfoot><tr><td colspan="${editable?5:5}" class="r">Tổng dự kiến</td><td class="r">${fmt(total())}</td>${editable?'<td></td>':''}</tr></tfoot></table></div>`;
+}
+function renderCart(){
+  if(!cart.length){
+    $('cartBody').innerHTML='<div class="empty">Giỏ hàng đang trống.<br>Chọn vài món từ menu nhé!</div><button class="btn btn-red btn-block" data-close="cartModal">Quay lại menu</button>';return}
+  $('cartBody').innerHTML=tableHTML(true)+
+  `<p class="hint">Giá chỉ là dự kiến theo khối lượng bạn chọn; cửa hàng sẽ xác nhận lại khi chốt đơn.</p>
+   <div class="row2" style="margin-top:12px"><button class="btn btn-line" data-close="cartModal">+ Chọn thêm món</button><button class="btn btn-red" id="goOut">Tiếp tục: xem danh sách gửi shop</button></div>`;
+}
+$('cartBody').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='goOut'){openOut();return}
+  const i=+b.dataset.i,a=b.dataset.a;if(!a)return;
+  if(a==='plus'&&cart[i].qty<99)cart[i].qty++;
+  else if(a==='minus'&&cart[i].qty>1)cart[i].qty--;
+  else if(a==='del'){const n=cart[i].name;cart.splice(i,1);toast('Đã xóa “'+n+'”')}
+  else if(a==='edit'){const x=cart[i];closeM('cartModal');openDish({cat:x.cat,name:x.name,price:x.price,ing:x.ing},i);return}
+  save();sync();renderCart();
+});
+$('viewCart').addEventListener('click',()=>{renderCart();openM('cartModal')});
+
+/* ---------- Xác nhận & copy ---------- */
+function openOut(){
+  if(!cart.length){toast('Giỏ hàng đang trống');return}
+  const L=["🧧 ĐƠN HÀNG MENU TẾT 2027 - KIM'S HOUSE","28 Nguyễn Sỹ Sách - TP. Vinh | 0945342620","-----------------------------------",
+    ...cart.map((x,i)=>`${i+1}. ${x.name} | ${x.pack} | ${wl(x.g)} x ${x.qty} | ${fmt(line(x))}`+(x.note?`\n   Ghi chú: ${x.note}`:'')),
+    "-----------------------------------","Tổng dự kiến: "+fmt(total())];
+  $('outText').value=L.join('\n');
+  $('outTable').innerHTML=tableHTML(false);
+  closeM('cartModal');openM('outModal');
+}
+$('backCart').addEventListener('click',()=>{closeM('outModal');renderCart();openM('cartModal')});
+$('copyBtn').addEventListener('click',async()=>{
+  const ta=$('outText');
+  try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.parentElement.open=true;ta.select();document.execCommand('copy')}
+  toast('Đã copy! Hãy dán và gửi cho cửa hàng.');
+});
+
+/* ---------- Modal chung ---------- */
+function openM(id){$(id).classList.add('open')}
+function closeM(id){$(id).classList.remove('open')}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)closeM(c.dataset.close);
+  if(e.target.classList.contains('modal'))e.target.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))});
+
+refreshMenu();sync();
+
+/* ---------- Phân quyền & quản trị ---------- */
+const DBKEY='kims-admin-db',SES='kims-role';
+let DB=null,role=null;try{role=sessionStorage.getItem(SES)}catch(e){}
+function loadDB(){try{const d=JSON.parse(localStorage.getItem(DBKEY)||'null');if(d&&Array.isArray(d.items)&&d.sell)return d}catch(e){}return defaultDB()}
+const saveDB=()=>{try{localStorage.setItem(DBKEY,JSON.stringify(DB))}catch(e){toast('Không lưu được vào trình duyệt')}};
+function refreshMenu(){
+  let src;
+  if(role){if(!DB)DB=loadDB();src=publicFrom(DB)}
+  else src=(window.MENU_PUBLIC&&Array.isArray(MENU_PUBLIC.items))?MENU_PUBLIC.items:publicFrom(defaultDB());
+  MENU=buildMenu(src);
+  if(activeCat!=='all'&&!MENU.some(m=>m.cat===activeCat))activeCat='all';
+  renderTabs();renderMenu();
+}
+function openLogin(pre){$('lgRole').value=pre||'bep';$('lgPw').value='';$('lgErr').textContent='';openM('loginModal');setTimeout(()=>$('lgPw').focus(),60)}
+function doLogin(){
+  const r=$('lgRole').value;
+  if(H($('lgPw').value)!==PW[r]){$('lgErr').textContent='Sai mật khẩu, vui lòng thử lại.';return}
+  role=r;try{sessionStorage.setItem(SES,r)}catch(e){}
+  DB=loadDB();closeM('loginModal');enterAdmin();
+}
+function enterAdmin(){if(!DB)DB=loadDB();refreshMenu();$('admin').hidden=false;$('backAdm').hidden=true;renderAdmin()}
+function route(){const h=location.hash;if(h==='#bep'||h==='#daily'){const r=h.slice(1);role===r?enterAdmin():openLogin(r)}}
+$('staffLink').addEventListener('click',()=>openLogin('bep'));
+$('lgGo').addEventListener('click',doLogin);
+$('lgPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+$('admPreview').addEventListener('click',()=>{refreshMenu();$('admin').hidden=true;$('backAdm').hidden=false;scrollTo({top:0})});
+$('backAdm').addEventListener('click',enterAdmin);
+$('admOut').addEventListener('click',()=>{role=null;try{sessionStorage.removeItem(SES)}catch(e){}DB=null;$('admin').hidden=true;$('backAdm').hidden=true;history.replaceState(null,'',location.pathname);refreshMenu();toast('Đã đăng xuất')});
+addEventListener('hashchange',route);
+
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+const mg=(cost,price)=>{if(price===''||price==null)return['–','–',''];const d=price-cost;return[(d>0?'+':'')+fmt(d),(cost?Math.round(d/cost*100):0)+'%',d<0?'neg':d>0?'pos':'']};
+
+function renderAdmin(){
+  const k=role==='bep',cats=[...new Set(DB.items.map(x=>x.cat))];
+  $('admTitle').textContent=k?'👩‍🍳 Trang Bếp':'🏪 Trang Đại lý cấp 1';
+  $('admSub').textContent=k?'Quản lý danh sách món và giá bếp (đ/kg)':'Đặt giá bán ra dựa trên giá bếp (đ/kg)';
+  let h=`<datalist id="catList">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><div class="tools">`;
+  if(k)h+=`<button class="btn btn-red" data-a="add">+ Thêm món</button><button class="btn btn-green" data-a="expK">⬇ Xuất danh sách gửi đại lý</button><button class="btn btn-line" data-a="imp">⬆ Nhập file</button>`;
+  else h+=`<button class="btn btn-green" data-a="expPub">⬇ Xuất menu cho khách (menu-data.js)</button><button class="btn btn-line" data-a="imp">⬆ Nhập danh sách từ bếp / khôi phục</button><button class="btn btn-line" data-a="expAll">Sao lưu toàn bộ</button>`;
+  h+='</div>';
+  if(!k)h+=`<div class="panel">Đặt nhanh giá bán = giá bếp + <input class="ti" type="number" id="mk" value="20" min="0"> % (làm tròn lên 1.000đ) <button class="btn btn-gold" style="padding:6px 12px" data-a="markup">Áp dụng cho các món đang bán</button></div>`;
+  if(k){
+    h+=`<div class="tbl-wrap"><table><thead><tr><th class="c">Còn làm</th><th>Tên món</th><th>Nhóm</th><th>Nguyên liệu (ngăn cách bằng |)</th><th class="r">Giá bếp / kg</th><th></th></tr></thead><tbody>`+
+    DB.items.map(x=>`<tr data-id="${x.id}"><td class="c"><input type="checkbox" data-f="on" ${x.on?'checked':''}></td>
+      <td><input class="ti" data-f="name" value="${esc(x.name)}"></td><td><input class="ti" data-f="cat" list="catList" value="${esc(x.cat)}"></td>
+      <td><input class="ti" data-f="ing" value="${esc(x.ing)}" style="min-width:220px"></td>
+      <td><input class="ti num" type="number" data-f="cost" step="1000" min="0" value="${x.cost}"></td>
+      <td><button class="ib del" data-a="rm">Xóa</button></td></tr>`).join('')+`</tbody></table></div>
+      <p class="hint">Mọi thay đổi được lưu ngay trong trình duyệt này. Khi xong, bấm “Xuất danh sách gửi đại lý” và gửi file cho đại lý để cập nhật giá bếp.</p>`;
+  }else{
+    h+=`<div class="tbl-wrap"><table><thead><tr><th>Tên món</th><th>Nhóm</th><th class="r">Giá bếp / kg</th><th class="r">Giá bán ra / kg</th><th class="r">Lãi / kg</th><th class="r">Lãi %</th><th class="c">Hiện trên menu</th></tr></thead><tbody>`+
+    DB.items.map(x=>{const sl=DB.sell[x.id],[a,b,c]=mg(x.cost,sl?sl.price:'');
+      return `<tr data-id="${x.id}" class="${x.on?'':'off'}"><td><div class="nm">${esc(x.name)}</div>${x.on?'':'<div class="sub">Bếp tạm ngưng làm</div>'}${sl?'':'<div class="sub new">Món mới – chưa đặt giá bán</div>'}</td>
+      <td>${esc(x.cat)}</td><td class="r">${fmt(x.cost)}</td>
+      <td><input class="ti num" type="number" data-f="sell" step="1000" min="0" value="${sl?sl.price:''}" placeholder="Nhập giá"></td>
+      <td class="r mg ${c}">${a}</td><td class="r mp ${c}">${b}</td>
+      <td class="c"><input type="checkbox" data-f="show" ${sl&&sl.show?'checked':''}></td></tr>`}).join('')+`</tbody></table></div>
+      <p class="hint">Giá bếp tự cập nhật khi bạn nhập danh sách mới từ bếp, giá bán ra của bạn được giữ nguyên. Khi xong, bấm “Xuất menu cho khách” và thay file <b>menu-data.js</b> cạnh <b>index.html</b> trên nơi đăng web. Giá bếp không nằm trong file này.</p>`;
+  }
+  $('admBody').innerHTML=h;
+}
+$('admBody').addEventListener('change',e=>{
+  const t=e.target,f=t.dataset.f;if(!f)return;
+  const tr=t.closest('tr'),id=tr.dataset.id,it=DB.items.find(x=>x.id===id);
+  if(f==='on')it.on=t.checked;
+  else if(f==='name'||f==='cat'){const v=t.value.trim();if(!v){t.value=it[f];toast('Không được để trống');return}it[f]=v}
+  else if(f==='ing')it.ing=t.value.split('|').map(x=>x.trim()).filter(Boolean).join('|');
+  else if(f==='cost'){it.cost=Math.max(0,Number(t.value)||0)}
+  else if(f==='sell'){
+    if(t.value===''){delete DB.sell[id];}
+    else{const v=Math.max(0,Number(t.value)||0);DB.sell[id]=DB.sell[id]||{price:0,show:true};DB.sell[id].price=v}
+    const sl=DB.sell[id],[a,b,c]=mg(it.cost,sl?sl.price:'');
+    tr.querySelector('.mg').textContent=a;tr.querySelector('.mp').textContent=b;
+    tr.querySelectorAll('.mg,.mp').forEach(n=>n.className=n.className.replace(/\b(neg|pos)\b/g,'').trim()+' '+c);
+    tr.querySelector('[data-f=show]').checked=!!(sl&&sl.show);
+    const nw=tr.querySelector('.sub.new');if(nw&&sl)nw.remove();
+  }
+  else if(f==='show'){if(!DB.sell[id]){t.checked=false;toast('Hãy nhập giá bán trước');return}DB.sell[id].show=t.checked}
+  saveDB();
+});
+$('admBody').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='add'){DB.items.push({id:'n'+Date.now(),name:'Món mới',cat:DB.items.length?DB.items[DB.items.length-1].cat:'Không Kiêng',ing:'',cost:0,on:true});saveDB();renderAdmin();
+    const r=$('admBody').querySelectorAll('tbody tr');const last=r[r.length-1];last.scrollIntoView({block:'center'});const n=last.querySelector('[data-f=name]');n.focus();n.select()}
+  else if(a==='rm'){const id=b.closest('tr').dataset.id,it=DB.items.find(x=>x.id===id);
+    if(confirm('Xóa món “'+it.name+'” khỏi danh sách? (Muốn tạm ngưng bán, hãy bỏ chọn “Còn làm”)')){DB.items=DB.items.filter(x=>x.id!==id);delete DB.sell[id];saveDB();renderAdmin()}}
+  else if(a==='expK'){dl('danh-sach-mon-bep.json',JSON.stringify({type:'kitchen',items:DB.items},null,1),'application/json');toast('Đã xuất danh sách món. Gửi file này cho đại lý.')}
+  else if(a==='expAll'){dl('sao-luu-dai-ly.json',JSON.stringify({type:'full',items:DB.items,sell:DB.sell},null,1),'application/json');toast('Đã sao lưu toàn bộ')}
+  else if(a==='expPub'){
+    const items=publicFrom(DB);if(!items.length){toast('Chưa có món nào được bật hiển thị');return}
+    dl('menu-data.js','window.MENU_PUBLIC='+JSON.stringify({updated:new Date().toISOString(),items})+';','text/javascript');
+    toast('Đã xuất menu-data.js ('+items.length+' món). Hãy thay file này trên web.')}
+  else if(a==='imp'){$('fileIn').value='';$('fileIn').click()}
+  else if(a==='markup'){
+    const pct=Number($('mk').value);if(!(pct>=0)){toast('Nhập % hợp lệ');return}
+    if(!confirm('Đặt giá bán = giá bếp + '+pct+'% cho tất cả món bếp đang làm? Giá bán cũ sẽ bị thay.'))return;
+    DB.items.filter(x=>x.on).forEach(x=>{const o=DB.sell[x.id];DB.sell[x.id]={price:Math.ceil(x.cost*(1+pct/100)/1000)*1000,show:o?o.show:true}});
+    saveDB();renderAdmin();toast('Đã cập nhật giá bán')}
+});
+$('fileIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||!Array.isArray(d.items)||!d.items.every(x=>x.id&&x.name&&x.cat))throw 0;
+    if(role==='daily'&&d.type==='full'&&d.sell){DB={items:d.items,sell:d.sell}}
+    else{const keep={};d.items.forEach(x=>{if(DB.sell[x.id])keep[x.id]=DB.sell[x.id]});
+      DB.items=d.items.map(x=>({id:String(x.id),name:String(x.name),cat:String(x.cat),ing:String(x.ing||''),cost:Number(x.cost)||0,on:x.on!==false}));
+      if(role==='bep')DB.sell=keep;else DB.sell=keep}
+    saveDB();renderAdmin();toast('Đã nhập '+d.items.length+' món')
+  }catch(err){toast('File không hợp lệ. Hãy chọn file .json do bếp hoặc đại lý xuất ra.')}
+});
+route();
+
+</script>
+</body>
+</html>
