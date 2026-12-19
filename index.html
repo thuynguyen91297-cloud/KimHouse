@@ -266,7 +266,12 @@ const $=id=>document.getElementById(id);
 const fmt=n=>new Intl.NumberFormat('vi-VN').format(Math.round(n))+'đ';
 const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const IMG_DIR='images/';
-const thumb=(name,cat,cls,extra)=>`<div class="thumb ${cls||''}"><span aria-hidden="true">${icon(cat)}</span><img src="${IMG_DIR+slug(name)}.jpg" alt="${esc(name)}" loading="lazy" data-ph="1">${extra||''}</div>`;
+/* Ảnh riêng cho từng món: "Tên món": "đường dẫn ảnh" (tính từ vị trí file index.html) */
+const IMG_CUSTOM={
+  'Bánh dứa mini':'images/banh-dua-mini.png'
+};
+const imgSrc=name=>IMG_CUSTOM[name]||IMG_DIR+slug(name)+'.jpg';
+const thumb=(name,cat,cls,extra)=>`<div class="thumb ${cls||''}"><span aria-hidden="true">${icon(cat)}</span><img src="${esc(imgSrc(name))}" alt="${esc(name)}" loading="lazy" data-ph="1">${extra||''}</div>`;
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.ph)i.remove()},true);
 const wl=g=>g>=1000?(g/1000).toString().replace('.',',')+' kg':g+'g';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -416,13 +421,12 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');i
   if(e.target.classList.contains('modal'))e.target.classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))});
 
-refreshMenu();sync();
 
 /* ---------- Phân quyền & quản trị ---------- */
-const DBKEY='kims-admin-db',SES='kims-role';
+const DBKEY='kims-admin-db',SES='kims-role',DB_VER=1; /* Tăng DB_VER và thêm bước chuyển đổi trong loadDB() nếu sau này đổi cấu trúc dữ liệu, để KHÔNG làm mất dữ liệu cũ của bếp/đại lý */
 let DB=null,role=null;try{role=sessionStorage.getItem(SES)}catch(e){}
-function loadDB(){try{const d=JSON.parse(localStorage.getItem(DBKEY)||'null');if(d&&Array.isArray(d.items)&&d.sell)return d}catch(e){}return defaultDB()}
-const saveDB=()=>{try{localStorage.setItem(DBKEY,JSON.stringify(DB))}catch(e){toast('Không lưu được vào trình duyệt')}};
+function loadDB(){try{const d=JSON.parse(localStorage.getItem(DBKEY)||'null');if(d&&Array.isArray(d.items)&&d.sell){d.v=d.v||1;return d}}catch(e){}return defaultDB()}
+const saveDB=()=>{try{DB.v=DB_VER;localStorage.setItem(DBKEY,JSON.stringify(DB))}catch(e){toast('Không lưu được vào trình duyệt')}};
 function refreshMenu(){
   let src;
   if(role){if(!DB)DB=loadDB();src=publicFrom(DB)}
@@ -445,7 +449,7 @@ $('lgGo').addEventListener('click',doLogin);
 $('lgPw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $('admPreview').addEventListener('click',()=>{refreshMenu();$('admin').hidden=true;$('backAdm').hidden=false;scrollTo({top:0})});
 $('backAdm').addEventListener('click',enterAdmin);
-$('admOut').addEventListener('click',()=>{role=null;try{sessionStorage.removeItem(SES)}catch(e){}DB=null;$('admin').hidden=true;$('backAdm').hidden=true;history.replaceState(null,'',location.pathname);refreshMenu();toast('Đã đăng xuất')});
+$('admOut').addEventListener('click',()=>{role=null;try{sessionStorage.removeItem(SES)}catch(e){}DB=null;$('admin').hidden=true;$('backAdm').hidden=true;try{history.replaceState(null,'',location.pathname)}catch(e){}refreshMenu();toast('Đã đăng xuất')});
 addEventListener('hashchange',route);
 
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
@@ -459,6 +463,13 @@ function renderAdmin(){
   if(k)h+=`<button class="btn btn-red" data-a="add">+ Thêm món</button><button class="btn btn-green" data-a="expK">⬇ Xuất danh sách gửi đại lý</button><button class="btn btn-line" data-a="imp">⬆ Nhập file</button>`;
   else h+=`<button class="btn btn-green" data-a="expPub">⬇ Xuất menu cho khách (menu-data.js)</button><button class="btn btn-line" data-a="imp">⬆ Nhập danh sách từ bếp / khôi phục</button><button class="btn btn-line" data-a="expAll">Sao lưu toàn bộ</button>`;
   h+='</div>';
+  if(!k){
+    const sig=l=>JSON.stringify(l.map(x=>[x.name,x.cat,x.ing,x.price])),pub=(window.MENU_PUBLIC&&Array.isArray(MENU_PUBLIC.items))?MENU_PUBLIC:null;
+    const when=pub&&pub.updated?new Date(pub.updated).toLocaleString('vi-VN'):'';
+    h+=!pub?'<div class="panel" style="border-color:#d97706">⚠ Chưa có file <b>menu-data.js</b> trên web, khách đang thấy menu mặc định. Hãy xuất menu, đưa file vào repo rồi push.</div>'
+      :sig(pub.items)===sig(publicFrom(DB))?`<div class="panel" style="border-color:var(--green)">✅ Menu khách trên web đang khớp với dữ liệu ở trang này (menu-data.js cập nhật ${when}).</div>`
+      :`<div class="panel" style="border-color:#d97706">⚠ Menu khách trên web (cập nhật ${when}) <b>khác</b> với dữ liệu bạn đang chỉnh. Hãy xuất <b>menu-data.js</b>, commit và push để khách thấy giá mới.</div>`;
+  }
   if(!k)h+=`<div class="panel">Đặt nhanh giá bán = giá bếp + <input class="ti" type="number" id="mk" value="20" min="0"> % (làm tròn lên 1.000đ) <button class="btn btn-gold" style="padding:6px 12px" data-a="markup">Áp dụng cho các món đang bán</button></div>`;
   if(k){
     h+=`<div class="tbl-wrap"><table><thead><tr><th class="c">Còn làm</th><th>Tên món</th><th>Nhóm</th><th>Nguyên liệu (ngăn cách bằng |)</th><th class="r">Giá bếp / kg</th><th></th></tr></thead><tbody>`+
@@ -530,7 +541,7 @@ $('fileIn').addEventListener('change',async e=>{
     saveDB();renderAdmin();toast('Đã nhập '+d.items.length+' món')
   }catch(err){toast('File không hợp lệ. Hãy chọn file .json do bếp hoặc đại lý xuất ra.')}
 });
-route();
+refreshMenu();sync();route();
 
 </script>
 </body>
