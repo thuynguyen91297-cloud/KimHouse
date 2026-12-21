@@ -506,9 +506,11 @@ function initK(d){K={agentKey:d.agentKey||'',base:d.base,version:d.version||0,sh
 function initA(d){
   const raw=clone({s:d.shop||BLANK_SHOP,sell:d.sell||{},sync:d.sync||{}}),sell=clone(raw.sell),sync=clone(raw.sync),kit=kitItems();
   if(!Object.keys(sell).length&&!Object.keys(sync).length&&kit.length)kit.forEach(x=>{sell[x.id]={name:x.name,cat:x.cat,spec:x.spec||'',ing:x.ing,buy:buyOf(x),price:x.price,show:true,u:x.u};sync[x.id]=snapOf(x)});
+  /* lần kết nối đầu tiên: các món ĐÃ có trong bảng của đại lý coi như đã đối chiếu; chỉ món bếp mới thêm mới bị báo "Món mới" */
+  if(!Object.keys(sync).length)kit.forEach(x=>{if(sell[x.id])sync[x.id]=snapOf(x)});
   A={base:d.base,version:d.version||0,shop:raw.s,sell,sync};A.snap=raw;
 }
-function agentPub(){return kitItems().filter(x=>A.sell[x.id]&&A.sell[x.id].show).map(x=>({id:x.id,name:x.name,cat:x.cat,spec:x.spec||'',ing:x.ing,price:A.sell[x.id].price,u:A.sell[x.id].u}))}
+function agentPub(){return kitItems().filter(x=>A.sell[x.id]&&A.sell[x.id].show).map(x=>({id:x.id,name:A.sell[x.id].name||x.name,cat:A.sell[x.id].cat||x.cat,spec:x.spec||'',ing:x.ing,price:A.sell[x.id].price,u:A.sell[x.id].u}))}
 const pubItems=()=>role==='bep'?kitchenPub(K.items):agentPub();
 const curShop=()=>role==='bep'?K.shop:A.shop;
 function fillConn(){const c=connOf($('lgRole').value);$('cnOwn').value=c.own?execUrl(c.own):'';$('cnPartner').value=c.partner?location.href.split('#')[0].split('?')[0]+'?s='+c.partner+(c.pkey?'&k='+c.pkey:''):'';$('connBox').open=!c.own}
@@ -564,6 +566,7 @@ $('admOut').addEventListener('click',()=>{if(dirty()&&!confirm('Bạn còn thay 
 addEventListener('hashchange',route);
 addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
 
+const agm=(buy,price)=>{if(price===''||price==null||!(buy>0)||!(price>0))return['–','–',''];const d=price-buy;return[(d>0?'+':'')+fmt(d),Math.round(buy/price*100)+'%',d<0?'neg':d>0?'pos':'']};
 const mg=(cost,price)=>{if(price===''||price==null||!(cost>0))return['–','–',''];const d=price-cost;return[(d>0?'+':'')+fmt(d),Math.round(d/cost*100)+'%',d<0?'neg':d>0?'pos':'']};
 const kl=x=>{if(!(x.cost>0&&x.price>0))return['–',''];const d=x.price-x.cost;return[(d>0?'+':'')+fmt(d)+' · cost '+Math.round(x.cost/x.price*100)+'%',d<0?'neg':d>0?'pos':'']};
 
@@ -635,16 +638,19 @@ function kView(){
 function aMain(){
   const rows=agentRows(),n=rows.filter(r=>r.diff.length).length;let h='';
   if(n)h+=`<div class="alert"><div>🔔 <b>Có ${n} món bếp đã thay đổi</b> so với lần bạn đối chiếu gần nhất (bếp lưu lần cuối: ${tm(P&&P.updated)}). Các món này được tô vàng và đưa lên đầu bảng.</div><button class="btn btn-gold" data-a="ackAll">✓ Đã đối chiếu tất cả</button></div>`;
-  h+=`<div class="panel">${P?`Giá của bếp đọc từ link bếp gửi cho đại lý (lưu lần cuối ${tm(P.updated)}).`:'<b class="neg">Chưa kết nối được với bếp.</b> Hãy đăng xuất rồi vào lại, mở “Kết nối Google Sheet” và dán link menu khách của bếp.'} Giá nhập của bạn = “Giá bán sỉ” trong Sheet của bếp. Bạn chỉ có quyền xem phần của bếp.</div>`;
+  h+=`<div class="panel">${P?`Giá của bếp đọc từ link bếp gửi cho đại lý (lưu lần cuối ${tm(P.updated)}).`:'<b class="neg">Chưa kết nối được với bếp.</b> Hãy đăng xuất rồi vào lại, mở “Kết nối Google Sheet” và dán link menu khách của bếp.'} Giá nhập của bạn = “Giá bán sỉ” trong Sheet của bếp. Bạn chỉ có quyền xem phần của bếp. Giá bán lẻ của bạn được lưu thẳng vào tab “Menu đại lý” trong Google Sheet của bạn (mỗi món một dòng, không bao giờ bị xóa dòng).</div>`;
   h+=`<div class="panel">Đặt nhanh giá bán = giá nhập + <input class="ti" type="number" id="mk" value="20" min="0"> % (làm tròn lên 1.000đ) <button class="btn btn-gold" style="padding:6px 12px" data-a="markup">Áp dụng cho các món bếp đang bán</button></div>`;
-  h+=`<div class="tbl-wrap"><table style="min-width:1150px"><thead><tr><th>Tên sản phẩm</th><th>Nhóm hàng</th><th class="r">Giá bán lẻ / kg (bếp)</th><th class="r">Giá bán sỉ / kg (giá nhập của bạn)</th><th>Thời gian</th><th class="r">Giá bán ra / kg</th><th class="r">Lãi / kg</th><th class="r">Lãi %</th><th class="c">Hiện trên menu</th><th class="c">Đối chiếu</th></tr></thead><tbody>`+
-  rows.map(r=>{const x=r.cur||{name:r.sn.name,cat:r.sn.cat,price:0},buy=r.cur?buyOf(x):0,sl=A.sell[r.id],[a,b,c]=mg(buy,sl?sl.price:'');
-    return `<tr data-id="${r.id}" class="${r.diff.length?'chg':''} ${r.cur?'':'off'}"><td><div class="nm">${esc(x.name)}${x.spec?` <small class="spec">${esc(x.spec)}</small>`:''}</div><div class="sub">${esc(r.id)}</div>${r.diff.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}${r.cur&&!sl?'<div class="sub new">Chưa đặt giá bán</div>':''}</td>
-    <td>${esc(x.cat)}</td><td class="r">${r.cur?fmt(x.price):'–'}</td><td class="r">${r.cur?fmt(buy):'–'}</td>
-    <td class="sub">Bếp sửa: ${r.cur?tms(x.u):'–'}<br>Bạn đối chiếu: ${r.sn?tms(r.sn.u):'chưa'}</td>
+  h+=`<div class="tbl-wrap"><table style="min-width:1250px"><thead><tr><th class="c">Hiện trên menu</th><th>Mã món</th><th>Tên món</th><th>Nhóm hàng</th><th class="r">Giá nhập / kg (bếp bán sỉ)</th><th class="r">Giá bán lẻ / kg (của bạn)</th><th class="r">Lãi gộp / kg</th><th class="r">% Cost</th><th class="r">Bếp bán lẻ / kg</th><th>Thời gian</th><th class="c">Đối chiếu</th></tr></thead><tbody>`+
+  rows.map(r=>{const sl=A.sell[r.id],x=r.cur||{name:r.sn.name,cat:r.sn.cat,price:0},nm=(sl&&sl.name)||x.name,ct=(sl&&sl.cat)||x.cat,buy=r.cur?buyOf(x):0,[a,b,c]=agm(buy,sl?sl.price:'');
+    return `<tr data-id="${esc(r.id)}" class="${r.diff.length?'chg':''} ${r.cur?'':'off'}">
+    <td class="c"><input type="checkbox" data-f="show" ${sl&&sl.show&&r.cur?'checked':''} ${r.cur?'':'disabled'}></td>
+    <td class="sub"><b>${esc(r.id)}</b></td>
+    <td><div class="nm">${esc(nm)}</div>${r.diff.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}${r.cur&&!sl?'<div class="sub new">Chưa đặt giá bán</div>':''}</td>
+    <td>${esc(ct)}</td><td class="r">${r.cur?fmt(buy):'–'}</td>
     <td><input class="ti num" type="number" data-f="sell" step="1000" min="0" value="${sl?sl.price:''}" placeholder="Nhập giá" ${r.cur?'':'disabled'}></td>
     <td class="r mg ${c}">${a}</td><td class="r mp ${c}">${b}</td>
-    <td class="c"><input type="checkbox" data-f="show" ${sl&&sl.show&&r.cur?'checked':''} ${r.cur?'':'disabled'}></td>
+    <td class="r">${r.cur?fmt(x.price):'–'}</td>
+    <td class="sub">Bếp sửa: ${r.cur?tms(x.u):'–'}<br>Bạn đối chiếu: ${r.sn?tms(r.sn.u):'chưa'}</td>
     <td class="c">${r.diff.length?'<button class="ib" data-a="ackItem">✓ Đã xem</button>':''}</td></tr>`}).join('')+`</tbody></table></div>`;
   return h;
 }
@@ -684,7 +690,7 @@ $('admBody').addEventListener('change',e=>{
     if(f==='sell'){
       if(t.value===''){delete A.sell[id]}
       else{const v=Math.max(0,Number(t.value)||0);A.sell[id]=A.sell[id]||{price:0,show:true};A.sell[id].price=v;A.sell[id].u=NOW()}
-      const sl=A.sell[id],[a,b,c]=mg(buyOf(cur),sl?sl.price:'');
+      const sl=A.sell[id],[a,b,c]=agm(buyOf(cur),sl?sl.price:'');
       tr.querySelector('.mg').textContent=a;tr.querySelector('.mp').textContent=b;
       tr.querySelectorAll('.mg,.mp').forEach(n=>n.className=n.className.replace(/\b(neg|pos)\b/g,'').trim()+' '+c);
       tr.querySelector('[data-f=show]').checked=!!(sl&&sl.show);
@@ -699,6 +705,7 @@ function nextCode(items){
   let n=best.n+1,c;do{c=best.p+String(n++).padStart(best.w,'0')}while(items.some(x=>x.id===c));return c;
 }
 function buildAgentSave(){
+  kitItems().forEach(x=>{if(A.sell[x.id]&&!A.sync[x.id])A.sync[x.id]=snapOf(x)}); /* món mới đã được đại lý đặt giá → coi như đã đối chiếu */
   const rows=agentRows(),sell={};
   Object.keys(A.sell).forEach(id=>{const r=rows.find(x=>x.id===id),src=(r&&(r.cur||r.sn))||A.sell[id];if(!src||!src.name)return;sell[id]={name:src.name,cat:src.cat,spec:src.spec||'',ing:src.ing,buy:r&&r.cur?buyOf(r.cur):(A.sell[id].buy||0),price:A.sell[id].price,show:!!A.sell[id].show}});
   return{shop:A.shop,sell,sync:A.sync};
@@ -747,7 +754,7 @@ $('admBody').addEventListener('click',e=>{
   else if(a==='markup'){
     const pct=Number($('mk').value);if(!(pct>=0)){toast('Nhập % hợp lệ');return}
     if(!confirm('Đặt giá bán = giá nhập + '+pct+'% cho tất cả món bếp đang bán? Giá bán cũ sẽ bị thay.'))return;
-    kitItems().forEach(x=>{const o=A.sell[x.id];A.sell[x.id]={name:x.name,cat:x.cat,spec:x.spec||'',ing:x.ing,buy:buyOf(x),price:Math.ceil(buyOf(x)*(1+pct/100)/1000)*1000,show:o?o.show:true,u:NOW()}});
+    kitItems().forEach(x=>{const o=A.sell[x.id];A.sell[x.id]={name:(o&&o.name)||x.name,cat:(o&&o.cat)||x.cat,spec:x.spec||'',ing:x.ing,buy:buyOf(x),price:Math.ceil(buyOf(x)*(1+pct/100)/1000)*1000,show:o?o.show:true,u:NOW()}});
     renderAdmin();toast('Đã cập nhật giá bán (chưa lưu)')}
 });
 
