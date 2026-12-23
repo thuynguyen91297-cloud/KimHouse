@@ -166,6 +166,14 @@ body.landing .bar,body.landing .cartbar,body.landing #menu,body.landing #shopNot
 .dish .price small{display:block;font-size:.68rem}
 .btn-sm{padding:6px 10px;font-size:.8rem;border-radius:8px}
 @media(prefers-reduced-motion:reduce){.dish{transition:none}.dish:hover{transform:none}}
+
+/* ---- Trang quản lý: dùng hết chiều ngang màn hình ---- */
+.adm-body{max-width:none;padding:12px 18px}
+.adm-body .tbl-wrap{max-height:calc(100vh - 235px);overflow:auto}
+.adm-body table{min-width:max(100%,980px)!important}
+.adm-body thead th{position:sticky;top:0;z-index:3}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0 0}
+.filters .ti{width:auto;min-width:150px}
 </style>
 </head>
 <body>
@@ -269,7 +277,7 @@ body.landing .bar,body.landing .cartbar,body.landing #menu,body.landing #shopNot
 
 <script>
 const ICONS={'Không Kiêng':'🥥','Kẹo Healthy':'🍬','Thịt khô':'🥩','Bánh Healthy':'🍪'};
-const icon=c=>{if(ICONS[c])return ICONS[c];const n=String(c).toLowerCase();return /kẹo|keo/.test(n)?'🍬':/bánh|quy|banh/.test(n)?'🍪':/thịt|bò|lợn|heo|khô/.test(n)?'🥩':/dừa|mứt|hạt/.test(n)?'🥥':'🧧'};
+const icon=c=>{if(ICONS[c])return ICONS[c];const n=String(c).toLowerCase();return /kẹo|keo/.test(n)?'🍬':/bánh|quy|banh|cookie/.test(n)?'🍪':/thịt|bò|lợn|heo|khô|ruốc|chà bông|xúc xích/.test(n)?'🥩':/mứt|dừa/.test(n)?'🥥':/hạt|macca|điều|hạnh nhân|óc chó/.test(n)?'🌰':/trà|cà phê|nước|uống/.test(n)?'🍵':/mật ong|sữa chua|sữa/.test(n)?'🍯':/trái cây|hoa quả|sấy/.test(n)?'🍊':'🧧'};
 const AGENT_DISCOUNT=10; /* % đại lý được giảm so với giá bán khách của bếp */
 const buyPrice=p=>Math.round(p*(100-AGENT_DISCOUNT)/100);
 const buyOf=x=>(x&&x.buy>0)?x.buy:buyPrice(x?x.price:0); /* ưu tiên cột “Giá bán sỉ” trong Sheet */
@@ -324,7 +332,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');cle
 
 /* ---------- Menu ---------- */
 function renderTabs(){
-  $('tabs').innerHTML=[{cat:'Tất cả',v:'all'},...MENU.map(m=>({cat:m.icon+' '+m.cat,v:m.cat}))]
+  $('tabs').innerHTML=[{cat:'Tất cả ('+MENU.reduce((n,m)=>n+m.items.length,0)+')',v:'all'},...MENU.map(m=>({cat:m.icon+' '+m.cat+' ('+m.items.length+')',v:m.cat}))]
     .map(t=>`<button class="tab ${t.v===activeCat?'on':''}" data-cat="${esc(t.v)}">${esc(t.cat)}</button>`).join('');
 }
 function renderMenu(){
@@ -617,7 +625,7 @@ function shopTab(){
 }
 function kRow(x){
   const[a,c]=kl(x);
-  return `<tr data-id="${esc(x.id)}"><td class="c"><input type="checkbox" data-f="on" ${x.on?'checked':''}></td>
+  return `<tr data-id="${esc(x.id)}" data-cat="${esc(x.cat)}" data-name="${esc(x.name.toLowerCase())}"><td class="c"><input type="checkbox" data-f="on" ${x.on?'checked':''}></td>
   <td class="sub">${x._new?`<input class="ti" data-f="id" value="${esc(x.id)}" style="min-width:80px">`:`<b>${esc(x.id)}</b>`}</td>
   <td><input class="ti" data-f="name" value="${esc(x.name)}"></td><td><input class="ti" data-f="cat" list="catList" value="${esc(x.cat)}"></td>
   <td><input class="ti" data-f="ing" value="${esc(x.ing)}" style="min-width:200px"></td>
@@ -626,11 +634,18 @@ function kRow(x){
   <td class="r kl ${c}">${a}</td><td class="r kb">${fmt(buyOf(x))}</td><td class="ku sub">${tm(x.u)}</td>
   <td><button class="ib del" data-a="rm">Xóa</button></td></tr>`;
 }
+let FCAT='',FQ='';
+function filtersHTML(cats){return `<div class="filters"><select class="ti" id="fCat"><option value="">Tất cả nhóm hàng</option>${cats.map(c=>`<option value="${esc(c)}" ${c===FCAT?'selected':''}>${esc(c)}</option>`).join('')}</select><input class="ti" id="fQ" type="search" placeholder="Tìm theo tên hoặc mã món…" value="${esc(FQ)}" style="width:250px"><span class="hint" id="fCnt"></span></div>`}
+function applyFilter(){
+  if(!$('fCat'))return;const q=FQ.trim().toLowerCase(),rows=[...document.querySelectorAll('#admBody tbody tr[data-id]')];let n=0;
+  rows.forEach(tr=>{const ok=(!FCAT||tr.dataset.cat===FCAT)&&(!q||(tr.dataset.name||'').includes(q)||tr.dataset.id.toLowerCase().includes(q));tr.style.display=ok?'':'none';if(ok)n++});
+  $('fCnt').textContent='Hiển thị '+n+' / '+rows.length+' món';
+}
 function kMain(){
   const cats=[...new Set(K.items.map(x=>x.cat))];
-  return `<datalist id="catList">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  return `<datalist id="catList">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>${filtersHTML(cats)}
   <div class="tbl-wrap"><table style="min-width:1150px"><thead><tr><th class="c">Còn làm</th><th>Mã món</th><th>Tên món</th><th>Nhóm hàng</th><th>Nguyên liệu (ngăn cách bằng |)</th><th class="r">Giá cost / kg</th><th class="r">Giá bán lẻ / kg</th><th class="r">Lãi gộp / kg</th><th class="r">Giá bán sỉ / kg</th><th>Cập nhật lần cuối</th><th></th></tr></thead><tbody>`+K.items.map(kRow).join('')+`</tbody></table></div>
-  <p class="hint">Mọi giá tính theo kg; khách chọn 200g / 300g / 500g / 1kg và trang tự nhân theo khối lượng. Giá bán sỉ = 90% giá lẻ (đại lý nhập). Giá cost chỉ bếp thấy. Cột “Nhóm hàng” hiện lưu ở tab BoSung vì bảng Đơn giá chưa có cột này.</p>`;
+  <p class="hint">Mọi giá tính theo kg; khách chọn 200g / 300g / 500g / 1kg và trang tự nhân theo khối lượng. Giá bán sỉ = 90% giá lẻ (đại lý nhập). Giá cost chỉ bếp thấy. Cột “Nhóm hàng” được ghi thẳng vào cột Nhóm hàng của bảng Đơn giá và dùng để chia menu khách theo nhóm.</p>`;
 }
 function kView(){
   const list=P&&Array.isArray(P.items)?P.items:[],m=new Map(list.map(x=>[x.id,x]));
@@ -644,9 +659,10 @@ function aMain(){
   if(n)h+=`<div class="alert"><div>🔔 <b>Có ${n} món bếp đã thay đổi</b> so với lần bạn đối chiếu gần nhất (bếp lưu lần cuối: ${tm(P&&P.updated)}). Các món này được tô vàng và đưa lên đầu bảng.</div><button class="btn btn-gold" data-a="ackAll">✓ Đã đối chiếu tất cả</button></div>`;
   h+=`<div class="panel">${P?`Giá của bếp lấy qua Apps Script của đại lý (lưu lần cuối ${tm(P.updated)}).`:'<b class="neg">Chưa lấy được dữ liệu của bếp'+(PERR?' ('+esc(PERR)+')':'')+'.</b> Hãy kiểm tra BEP_URL và BEP_KEY trong daily.gs (BEP_KEY phải trùng AGENT_KEY của bếp).'} Giá nhập của bạn = “Giá bán sỉ” trong Sheet của bếp. Bạn chỉ có quyền xem phần của bếp. Giá bán lẻ của bạn được lưu thẳng vào tab “Gia” trong Google Sheet của bạn (mỗi món một dòng, không bao giờ bị xóa dòng).</div>`;
   h+=`<div class="panel">Đặt nhanh giá bán = giá nhập + <input class="ti" type="number" id="mk" value="20" min="0"> % (làm tròn lên 1.000đ) <button class="btn btn-gold" style="padding:6px 12px" data-a="markup">Áp dụng cho các món bếp đang bán</button></div>`;
+  h+=filtersHTML([...new Set(rows.map(r=>{const sl=A.sell[r.id];return(sl&&sl.cat)||(r.cur?r.cur.cat:r.sn.cat)}))]);
   h+=`<div class="tbl-wrap"><table style="min-width:1250px"><thead><tr><th class="c">Hiện trên menu</th><th>Mã món</th><th>Tên món</th><th>Nhóm hàng</th><th class="r">Giá nhập / kg (bếp bán sỉ)</th><th class="r">Giá bán ra / kg (của bạn)</th><th class="r">Lãi / kg</th><th class="r">Lãi %</th><th class="r">Bếp bán lẻ / kg</th><th>Thời gian</th><th class="c">Đối chiếu</th></tr></thead><tbody>`+
   rows.map(r=>{const sl=A.sell[r.id],x=r.cur||{name:r.sn.name,cat:r.sn.cat,price:0},nm=(sl&&sl.name)||x.name,ct=(sl&&sl.cat)||x.cat,buy=r.cur?buyOf(x):0,[a,b,c]=agm(buy,sl?sl.price:'');
-    return `<tr data-id="${esc(r.id)}" class="${r.diff.length?'chg':''} ${r.cur?'':'off'}">
+    return `<tr data-id="${esc(r.id)}" data-cat="${esc(ct)}" data-name="${esc(nm.toLowerCase())}" class="${r.diff.length?'chg':''} ${r.cur?'':'off'}">
     <td class="c"><input type="checkbox" data-f="show" ${sl&&sl.show&&r.cur?'checked':''} ${r.cur?'':'disabled'}></td>
     <td class="sub"><b>${esc(r.id)}</b></td>
     <td><div class="nm">${esc(nm)}</div>${r.diff.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}${r.cur&&!sl?'<div class="sub new">Chưa đặt giá bán</div>':''}</td>
@@ -669,20 +685,22 @@ function renderAdmin(){
    `<button class="btn btn-line" data-a="reload">↻ Cập nhật dữ liệu ${k?'đại lý':'bếp'}</button>`+
    `<button class="btn btn-green" data-a="save" style="margin-left:auto">💾 Lưu lên Google Sheet</button></div>`;
   h+=tab==='shop'?shopTab():k?(tab==='main'?kMain():kView()):aMain();
-  $('admBody').innerHTML=h;
+  $('admBody').innerHTML=h;applyFilter();
 }
 $('admBody').addEventListener('input',e=>{
+  if(e.target.id==='fQ'){FQ=e.target.value;applyFilter();return}
   if(e.target.id==='baseUrl'){const b=e.target.value.trim();wr('kims-base',b);const l=linkOf(b);$('lnk').value=l;$('openLnk').href=l;if($('lnkA'))$('lnkA').value=b+'?s='+OWN+'&k='+K.agentKey;if($('lnkQ'))$('lnkQ').value=quickOf(b)}
 });
 $('admBody').addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='fCat'){FCAT=t.value;applyFilter();return}
   if(t.dataset.s){curShop()[t.dataset.s]=t.value.trim();updStat();return}
   const f=t.dataset.f;if(!f)return;
   const tr=t.closest('tr'),id=tr.dataset.id;
   if(role==='bep'){
     const it=K.items.find(x=>x.id===id);
     if(f==='on'){it.on=t.checked;it.u=NOW()}
-    else if(f==='name'||f==='cat'){const v=t.value.trim();if(!v){t.value=it[f];toast('Không được để trống');return}it[f]=v;it.u=NOW()}
+    else if(f==='name'||f==='cat'){const v=t.value.trim();if(!v){t.value=it[f];toast('Không được để trống');return}it[f]=v;it.u=NOW();tr.dataset.cat=it.cat;tr.dataset.name=it.name.toLowerCase()}
     else if(f==='id'){const v=t.value.trim();if(!v||K.items.some(x=>x!==it&&x.id===v)){t.value=it.id;toast('Mã SP không được để trống hoặc trùng');return}it.id=v;tr.dataset.id=v}
     else if(f==='ing'){it.ing=t.value.split('|').map(x=>x.trim()).filter(Boolean).join('|');it.u=NOW()}
     else if(f==='cost')it.cost=Math.max(0,Number(t.value)||0);
