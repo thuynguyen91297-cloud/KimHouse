@@ -297,7 +297,7 @@ const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d
 const IMG_DIR='images/';
 /* Ảnh riêng cho từng món: "Tên món": "đường dẫn ảnh" (tính từ vị trí file index.html) */
 const IMG_CUSTOM={
-  'Bánh dứa mini':'../images/banh-dua-mini.png'
+  'Bánh dứa mini':'images/banh-dua-mini.png'
 };
 /* Ảnh lấy từ thư mục images/, thử lần lượt: IMG_CUSTOM → images/<Mã SP>.jpg|png|webp → images/<tên-món-không-dấu>.jpg|png|webp.
    Món nào chưa có ảnh thì hiện biểu tượng nhóm. Kết quả thử được nhớ trong phiên để không tải lại nhiều lần. */
