@@ -185,6 +185,12 @@ body.landing .bar,body.landing .cartbar,body.landing #menu,body.landing #shopNot
 .exp-item{width:min(340px,100%);text-align:center}
 .exp-item img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}
 .exp-item .btn{margin-top:8px;display:inline-block;text-decoration:none}
+.adm-body .namecol{min-width:300px}
+.adm-body .namecol .ti{min-width:280px}
+.imgc{min-width:130px}
+.imgc .row1{display:flex;align-items:center;gap:6px}
+.imgc .imgb{display:flex;flex-direction:column;gap:4px}
+.imgc .thumb.sm{width:50px;height:50px}
 </style>
 </head>
 <body>
@@ -307,10 +313,10 @@ const buyPrice=p=>Math.round(p*(100-AGENT_DISCOUNT)/100);
 const buyOf=x=>(x&&x.buy>0)?x.buy:buyPrice(x?x.price:0); /* ưu tiên cột “Giá bán sỉ” trong Sheet */
 const NOW=()=>new Date().toISOString();
 const BLANK_SHOP={name:'',address:'',phone:'',note:'🧧 Phụ thu hộp nhựa nắp PET: 10.000đ'};
-const kitchenPub=items=>items.filter(x=>x.on).map(x=>({id:x.id,name:x.name,cat:x.cat,spec:x.spec||'',ing:x.ing,price:x.price,u:x.u}));
+const kitchenPub=items=>items.filter(x=>x.on).map(x=>({id:x.id,name:x.name,cat:x.cat,spec:x.spec||'',ing:x.ing,img:x.img||'',price:x.price,u:x.u}));
 const pubShop=s=>({name:s.name||'',address:s.address||'',phone:s.phone||'',note:s.note||''});
 const snapOf=x=>({name:x.name,cat:x.cat,spec:x.spec||'',ing:x.ing,price:x.price,buy:buyOf(x),u:x.u});
-function buildMenu(list){const g=[];list.forEach(d=>{let m=g.find(x=>x.cat===d.cat);if(!m){m={cat:d.cat,icon:icon(d.cat),items:[]};g.push(m)}m.items.push([d.name,d.price,d.ing,d.spec||'',d.id||''])});return g}
+function buildMenu(list){const g=[];list.forEach(d=>{let m=g.find(x=>x.cat===d.cat);if(!m){m={cat:d.cat,icon:icon(d.cat),items:[]};g.push(m)}m.items.push([d.name,d.price,d.ing,d.spec||'',d.id||'',d.img||''])});return g}
 let MENU=[],SHOP=pubShop(BLANK_SHOP);
 const MP=(new URLSearchParams(location.search).get('s')||'').slice(0,12);
 const WEIGHT_OPTS=[200,300,500,1000]; /* khối lượng khách được chọn (gram). Muốn thêm/bớt thì sửa dòng này */
@@ -321,7 +327,7 @@ const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d
 const IMG_DIR='images/';
 /* Ảnh riêng cho từng món: "Tên món": "đường dẫn ảnh" (tính từ vị trí file index.html) */
 const IMG_CUSTOM={
-  'Bánh dứa mini':'images/banh-dua-mini.png'
+  'Bánh dứa mini':'../images/banh-dua-mini.png'
 };
 /* Ảnh lấy từ thư mục images/, thử lần lượt: IMG_CUSTOM → images/<Mã SP>.jpg|png|webp → images/<tên-món-không-dấu>.jpg|png|webp.
    Món nào chưa có ảnh thì hiện biểu tượng nhóm. Kết quả thử được nhớ trong phiên để không tải lại nhiều lần. */
@@ -329,14 +335,20 @@ const IMG_EXT=['jpg','png','webp'];
 const IMG_REG={};
 let IMG_SS={};try{IMG_SS=JSON.parse(sessionStorage.getItem('kims-img')||'{}')}catch(e){}
 const imgSave=()=>{try{sessionStorage.setItem('kims-img',JSON.stringify(IMG_SS))}catch(e){}};
-function imgCands(id,name){
-  const a=[];if(IMG_CUSTOM[name])a.push(IMG_CUSTOM[name]);
+const driveId=v=>{const m=String(v||'').match(/(?:\/file\/d\/|[?&]id=|\/d\/)([A-Za-z0-9_-]{15,})/);return m?m[1]:''};
+/* đường dẫn ở cột "Ảnh": link Google Drive → ảnh hiển thị được; link https hoặc đường dẫn trong site → dùng nguyên */
+function imgRef(v){v=String(v||'').trim();if(!v)return'';const d=driveId(v);return d?'https://lh3.googleusercontent.com/d/'+d+'=w640':v}
+const hs=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return(h>>>0).toString(36)};
+/* thứ tự tìm ảnh (MỌI nơi dùng chung): ① cột "Ảnh" của bếp → ② IMG_CUSTOM → ③ images/<Mã món> → ④ images/<tên không dấu> */
+function imgCands(id,name,ref){
+  const a=[],r=imgRef(ref);if(r)a.push(r);
+  if(IMG_CUSTOM[name])a.push(IMG_CUSTOM[name]);
   [id?String(id):'',slug(name)].filter(Boolean).forEach(b=>IMG_EXT.forEach(x=>a.push(IMG_DIR+encodeURIComponent(b)+'.'+x)));
   return a;
 }
-const thumb=(id,name,cat,cls,extra)=>{
-  const key=String(id||slug(name)),c=imgCands(id,name),st=IMG_SS[key];IMG_REG[key]=c;
-  const img=(st===0||!c.length)?'':`<img src="${esc(typeof st==='string'?st:c[0])}" alt="${esc(name)}" loading="lazy" data-ph="1" data-key="${esc(key)}" data-n="${typeof st==='string'?Math.max(0,c.indexOf(st)):0}">`;
+const thumb=(id,name,cat,cls,extra,ref)=>{
+  const key=String(id||slug(name))+(ref?'~'+hs(String(ref)):''),c=imgCands(id,name,ref),st=IMG_SS[key];IMG_REG[key]=c;
+  const img=(st===0||!c.length)?'':`<img src="${esc(typeof st==='string'?st:c[0])}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer" data-ph="1" data-key="${esc(key)}" data-n="${typeof st==='string'?Math.max(0,c.indexOf(st)):0}">`;
   return `<div class="thumb ${cls||''}"><span aria-hidden="true">${icon(cat)}</span>${img}${extra||''}</div>`;
 };
 document.addEventListener('error',e=>{const i=e.target;if(!(i.tagName==='IMG'&&i.dataset.ph))return;
@@ -369,7 +381,7 @@ function renderMenu(){
     items.map(({d,i})=>{
       const n=cart.filter(x=>x.name===d[0]).reduce((s,x)=>s+x.qty,0);
       const ing=(d[2]||'').split('|').filter(Boolean).join(' · ');
-      return `<article class="dish ${n?'in':''}" data-cat-name="${esc(m.cat)}" data-i="${i}" role="button" tabindex="0" aria-label="Chọn ${esc(d[0])}">${thumb(d[4],d[0],m.cat,'',n?`<span class="badge-in">✓ ${n}</span>`:'')}
+      return `<article class="dish ${n?'in':''}" data-cat-name="${esc(m.cat)}" data-i="${i}" role="button" tabindex="0" aria-label="Chọn ${esc(d[0])}">${thumb(d[4],d[0],m.cat,'',n?`<span class="badge-in">✓ ${n}</span>`:'',d[5])}
       <div class="dish-body"><h3 title="${esc(d[0])}">${esc(d[0])}</h3>${ing?`<div class="ing1" title="${esc(ing)}">${esc(ing)}</div>`:''}
       <div class="dish-foot"><div class="price">${new Intl.NumberFormat('vi-VN').format(d[1])}đ<small>/ kg</small></div>
       <span class="btn btn-red btn-sm">${n?'+ Thêm':'+ Chọn'}</span></div></div></article>`}).join('')+`</div></section>`;
@@ -382,7 +394,7 @@ $('menu').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.ta
 $('menu').addEventListener('click',e=>{
   const b=e.target.closest('[data-i]');if(!b)return;
   const m=MENU.find(x=>x.cat===b.dataset.catName),d=m.items[+b.dataset.i];
-  openDish({cat:m.cat,name:d[0],price:d[1],ing:d[2],spec:d[3],id:d[4]},-1);
+  openDish({cat:m.cat,name:d[0],price:d[1],ing:d[2],spec:d[3],id:d[4],img:d[5]},-1);
 });
 
 /* ---------- Modal chọn / sửa ---------- */
@@ -394,7 +406,7 @@ function openDish(d,idx){
   pack=it?it.pack:'Túi Zip';qty=it?it.qty:1;
   wMode=(it&&WEIGHT_OPTS.includes(Number(it.g)))?String(it.g):'500';
   $('mCat').textContent=d.cat;$('mName').textContent=d.name;
-  $('mThumb').innerHTML=thumb(d.id,d.name,d.cat,'big');
+  $('mThumb').innerHTML=thumb(d.id,d.name,d.cat,'big','',d.img);
   $('mIng').innerHTML=d.ing.split('|').map(s=>`<span>${esc(s)}</span>`).join('');
   $('mNote').value=it?it.note:'';
   setOpts($('packOpts'),pack);setOpts($('wOpts'),wMode);
@@ -414,7 +426,7 @@ $('qMinus').addEventListener('click',()=>{if(qty>1){qty--;upd()}});
 $('qPlus').addEventListener('click',()=>{if(qty<99){qty++;upd()}});
 $('saveBtn').addEventListener('click',()=>{
   const g=grams();if(!g){toast('Vui lòng chọn khối lượng');return}
-  const it={id:cur.id||'',spec:cur.spec||'',name:cur.name,cat:cur.cat,price:cur.price,ing:cur.ing,pack,g,qty,note:$('mNote').value.trim(),unit:unit(cur.price,g,pack)};
+  const it={id:cur.id||'',img:cur.img||'',spec:cur.spec||'',name:cur.name,cat:cur.cat,price:cur.price,ing:cur.ing,pack,g,qty,note:$('mNote').value.trim(),unit:unit(cur.price,g,pack)};
   if(editIdx>=0){cart[editIdx]=it;toast('Đã cập nhật món trong giỏ')}
   else{
     const same=cart.find(x=>x.name===it.name&&x.pack===it.pack&&x.g===it.g&&x.note===it.note);
@@ -435,7 +447,7 @@ function sync(){
 function tableHTML(editable){
   const rows=cart.map((x,i)=>`<tr>
     <td class="c">${i+1}</td>
-    <td><div class="namecell">${editable?thumb(x.id,x.name,x.cat,'sm'):''}<div><div class="nm">${esc(x.name)}</div>${x.note?`<div class="nt">Ghi chú: ${esc(x.note)}</div>`:''}</div></div></td>
+    <td><div class="namecell">${editable?thumb(x.id,x.name,x.cat,'sm','',x.img):''}<div><div class="nm">${esc(x.name)}</div>${x.note?`<div class="nt">Ghi chú: ${esc(x.note)}</div>`:''}</div></div></td>
     <td>${esc(x.pack)}<div class="sub">${wl(x.g)}/phần</div></td>
     <td class="c">${editable?`<div class="qty sm"><button data-a="minus" data-i="${i}" aria-label="Giảm">−</button><span>${x.qty}</span><button data-a="plus" data-i="${i}" aria-label="Tăng">+</button></div>`:x.qty}</td>
     <td class="r">${fmt(x.unit)}</td>
@@ -459,7 +471,7 @@ $('cartBody').addEventListener('click',e=>{
   if(a==='plus'&&cart[i].qty<99)cart[i].qty++;
   else if(a==='minus'&&cart[i].qty>1)cart[i].qty--;
   else if(a==='del'){const n=cart[i].name;cart.splice(i,1);toast('Đã xóa “'+n+'”')}
-  else if(a==='edit'){const x=cart[i];closeM('cartModal');openDish({cat:x.cat,name:x.name,price:x.price,ing:x.ing,spec:x.spec,id:x.id},i);return}
+  else if(a==='edit'){const x=cart[i];closeM('cartModal');openDish({cat:x.cat,name:x.name,price:x.price,ing:x.ing,spec:x.spec,id:x.id,img:x.img},i);return}
   save();sync();renderCart();
 });
 $('viewCart').addEventListener('click',()=>{renderCart();openM('cartModal')});
@@ -545,7 +557,7 @@ function initA(d){
   if(!Object.keys(sync).length)kit.forEach(x=>{if(sell[x.id])sync[x.id]=snapOf(x)});
   A={base:d.base,version:d.version||0,shop:raw.s,sell,sync};A.snap=raw;
 }
-function agentPub(){return kitItems().filter(x=>A.sell[x.id]&&A.sell[x.id].show).map(x=>({id:x.id,name:A.sell[x.id].name||x.name,cat:A.sell[x.id].cat||x.cat,spec:x.spec||'',ing:x.ing,price:A.sell[x.id].price,u:A.sell[x.id].u}))}
+function agentPub(){return kitItems().filter(x=>A.sell[x.id]&&A.sell[x.id].show).map(x=>({id:x.id,name:A.sell[x.id].name||x.name,cat:A.sell[x.id].cat||x.cat,spec:x.spec||'',ing:x.ing,img:x.img||'',price:A.sell[x.id].price,u:A.sell[x.id].u}))}
 const pubItems=()=>role==='bep'?kitchenPub(K.items):agentPub();
 const curShop=()=>role==='bep'?K.shop:A.shop;
 function fillConn(){const c=connOf($('lgRole').value);$('cnOwn').value=c.own?execUrl(c.own):'';$('cnPartner').value=c.partner?location.href.split('#')[0].split('?')[0]+'?s='+c.partner+(c.pkey?'&k='+c.pkey:''):'';$('connBox').open=!c.own}
@@ -651,7 +663,8 @@ function kRow(x){
   const[a,c]=kl(x);
   return `<tr data-id="${esc(x.id)}" data-cat="${esc(x.cat)}" data-name="${esc(x.name.toLowerCase())}"><td class="c"><input type="checkbox" data-f="on" ${x.on?'checked':''}></td>
   <td class="sub">${x._new?`<input class="ti" data-f="id" value="${esc(x.id)}" style="min-width:80px">`:`<b>${esc(x.id)}</b>`}</td>
-  <td><input class="ti" data-f="name" value="${esc(x.name)}"></td><td><input class="ti" data-f="cat" list="catList" value="${esc(x.cat)}"></td>
+  <td class="imgc"><div class="row1">${thumb(x.id,x.name,x.cat,'sm','',x.img)}<div class="imgb">${x._new?'<span class="hint" style="margin:0">Lưu món trước</span>':`<button class="ib" data-a="upImg" title="Tải ảnh lên Google Drive">📷 ${x.img?'Đổi':'Tải ảnh'}</button>${x.img?'<button class="ib del" data-a="delImg">Xóa</button>':''}`}</div></div><input type="file" accept="image/*" data-f="file" hidden></td>
+  <td class="namecol"><input class="ti" data-f="name" value="${esc(x.name)}"></td><td><input class="ti" data-f="cat" list="catList" value="${esc(x.cat)}"></td>
   <td><input class="ti" data-f="ing" value="${esc(x.ing)}" style="min-width:200px"></td>
   <td><input class="ti num" type="number" data-f="cost" step="1000" min="0" value="${x.cost}"></td>
   <td><input class="ti num" type="number" data-f="price" step="1000" min="0" value="${x.price}"></td>
@@ -668,7 +681,7 @@ function applyFilter(){
 function kMain(){
   const cats=[...new Set(K.items.map(x=>x.cat))];
   return `<datalist id="catList">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>${filtersHTML(cats)}
-  <div class="tbl-wrap"><table style="min-width:1150px"><thead><tr><th class="c">Còn làm</th><th>Mã món</th><th>Tên món</th><th>Nhóm hàng</th><th>Nguyên liệu (ngăn cách bằng |)</th><th class="r">Giá cost / kg</th><th class="r">Giá bán lẻ / kg</th><th class="r">Lãi gộp / kg</th><th class="r">Giá bán sỉ / kg</th><th>Cập nhật lần cuối</th><th></th></tr></thead><tbody>`+K.items.map(kRow).join('')+`</tbody></table></div>
+  <div class="tbl-wrap"><table style="min-width:1150px"><thead><tr><th class="c">Còn làm</th><th>Mã món</th><th>Ảnh</th><th class="namecol">Tên món</th><th>Nhóm hàng</th><th>Nguyên liệu (ngăn cách bằng |)</th><th class="r">Giá cost / kg</th><th class="r">Giá bán lẻ / kg</th><th class="r">Lãi gộp / kg</th><th class="r">Giá bán sỉ / kg</th><th>Cập nhật lần cuối</th><th></th></tr></thead><tbody>`+K.items.map(kRow).join('')+`</tbody></table></div>
   <p class="hint">Mọi giá tính theo kg; khách chọn 200g / 300g / 500g / 1kg và trang tự nhân theo khối lượng. Giá bán sỉ = 90% giá lẻ (đại lý nhập). Giá cost chỉ bếp thấy. Cột “Nhóm hàng” được ghi thẳng vào cột Nhóm hàng của bảng Đơn giá và dùng để chia menu khách theo nhóm.</p>`;
 }
 function kView(){
@@ -684,12 +697,13 @@ function aMain(){
   h+=`<div class="panel">${P?`Giá của bếp lấy qua Apps Script của đại lý (lưu lần cuối ${tm(P.updated)}).`:'<b class="neg">Chưa lấy được dữ liệu của bếp'+(PERR?' ('+esc(PERR)+')':'')+'.</b> Hãy kiểm tra BEP_URL và BEP_KEY trong daily.gs (BEP_KEY phải trùng AGENT_KEY của bếp).'} Giá nhập của bạn = “Giá bán sỉ” trong Sheet của bếp. Bạn chỉ có quyền xem phần của bếp. Giá bán lẻ của bạn được lưu thẳng vào tab “Gia” trong Google Sheet của bạn (mỗi món một dòng, không bao giờ bị xóa dòng).</div>`;
   h+=`<div class="panel">Đặt nhanh giá bán = giá nhập + <input class="ti" type="number" id="mk" value="20" min="0"> % (làm tròn lên 1.000đ) <button class="btn btn-gold" style="padding:6px 12px" data-a="markup">Áp dụng cho các món bếp đang bán</button></div>`;
   h+=filtersHTML([...new Set(rows.map(r=>{const sl=A.sell[r.id];return(sl&&sl.cat)||(r.cur?r.cur.cat:r.sn.cat)}))]);
-  h+=`<div class="tbl-wrap"><table style="min-width:1250px"><thead><tr><th class="c">Hiện trên menu</th><th>Mã món</th><th>Tên món</th><th>Nhóm hàng</th><th class="r">Giá nhập / kg (bếp bán sỉ)</th><th class="r">Giá bán ra / kg (của bạn)</th><th class="r">Lãi / kg</th><th class="r">Lãi %</th><th class="r">Bếp bán lẻ / kg</th><th>Thời gian</th><th class="c">Đối chiếu</th></tr></thead><tbody>`+
+  h+=`<div class="tbl-wrap"><table style="min-width:1250px"><thead><tr><th class="c">Hiện trên menu</th><th>Mã món</th><th>Ảnh</th><th class="namecol">Tên món</th><th>Nhóm hàng</th><th class="r">Giá nhập / kg (bếp bán sỉ)</th><th class="r">Giá bán ra / kg (của bạn)</th><th class="r">Lãi / kg</th><th class="r">Lãi %</th><th class="r">Bếp bán lẻ / kg</th><th>Thời gian</th><th class="c">Đối chiếu</th></tr></thead><tbody>`+
   rows.map(r=>{const sl=A.sell[r.id],x=r.cur||{name:r.sn.name,cat:r.sn.cat,price:0},nm=(sl&&sl.name)||x.name,ct=(sl&&sl.cat)||x.cat,buy=r.cur?buyOf(x):0,[a,b,c]=agm(buy,sl?sl.price:'');
     return `<tr data-id="${esc(r.id)}" data-cat="${esc(ct)}" data-name="${esc(nm.toLowerCase())}" class="${r.diff.length?'chg':''} ${r.cur?'':'off'}">
     <td class="c"><input type="checkbox" data-f="show" ${sl&&sl.show&&r.cur?'checked':''} ${r.cur?'':'disabled'}></td>
     <td class="sub"><b>${esc(r.id)}</b></td>
-    <td><div class="nm">${esc(nm)}</div>${r.diff.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}${r.cur&&!sl?'<div class="sub new">Chưa đặt giá bán</div>':''}</td>
+    <td class="imgc"><div class="row1">${thumb(r.id,nm,ct,'sm','',r.cur?r.cur.img:'')}</div></td>
+    <td class="namecol"><div class="nm">${esc(nm)}</div>${r.diff.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}${r.cur&&!sl?'<div class="sub new">Chưa đặt giá bán</div>':''}</td>
     <td>${esc(ct)}</td><td class="r">${r.cur?fmt(buy):'–'}</td>
     <td><input class="ti num" type="number" data-f="sell" step="1000" min="0" value="${sl?sl.price:''}" placeholder="Nhập giá" ${r.cur?'':'disabled'}></td>
     <td class="r mg ${c}">${a}</td><td class="r mp ${c}">${b}</td>
@@ -717,6 +731,7 @@ $('admBody').addEventListener('input',e=>{
 });
 $('admBody').addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.f==='file'){const id=t.closest('tr').dataset.id,f=t.files&&t.files[0];t.value='';uploadImg(id,f);return}
   if(t.id==='fCat'){FCAT=t.value;applyFilter();return}
   if(t.dataset.s){curShop()[t.dataset.s]=t.value.trim();updStat();return}
   const f=t.dataset.f;if(!f)return;
@@ -750,6 +765,38 @@ function nextCode(items){
   if(!best)return 'SP001';
   let n=best.n+1,c;do{c=best.p+String(n++).padStart(best.w,'0')}while(items.some(x=>x.id===c));return c;
 }
+let IMG_BUSY=false;
+function resizeImg(file,max,q){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();fr.onerror=()=>rej(new Error('Không đọc được file ảnh'));
+    fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('File không phải ảnh hợp lệ'));
+      im.onload=()=>{const sc=Math.min(1,(max||800)/Math.max(im.width,im.height)),w=Math.round(im.width*sc),h=Math.round(im.height*sc),c=document.createElement('canvas');c.width=w;c.height=h;
+        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);res({mime:'image/jpeg',data:c.toDataURL('image/jpeg',q||.82).split(',')[1]})};
+      im.src=fr.result};
+    fr.readAsDataURL(file);
+  });
+}
+async function sendImg(id,body,okMsg){
+  if(IMG_BUSY)return;IMG_BUSY=true;
+  try{
+    const r=await apiPost(OWN,Object.assign({action:'uploadImage',token:TOKEN,id},body));
+    if(!r.ok){if(r.error==='auth'){sessionExpired();return}
+      toast({noitem:'Món này chưa có trong bảng. Hãy bấm Lưu trước rồi tải ảnh.',mime:'Chỉ nhận ảnh JPG, PNG hoặc WEBP.',size:'Ảnh quá lớn (tối đa 3MB).'}[r.error]||('Tải ảnh không thành công: '+(r.message||r.error)));return}
+    const it=K.items.find(x=>x.id===id);if(it)it.img=r.img||'';
+    const si=K.snap&&K.snap.i.find(x=>x.id===id);if(si)si.img=r.img||'';
+    K.base=r.base;renderAdmin();toast(okMsg);
+  }catch(e){toast('Không kết nối được. Ảnh CHƯA được tải lên.')}
+  finally{IMG_BUSY=false}
+}
+async function uploadImg(id,file){
+  if(!file)return;
+  if(!/^image\//.test(file.type)){toast('Hãy chọn một file ảnh (JPG, PNG, WEBP).');return}
+  if(file.size>15*1024*1024){toast('Ảnh quá lớn (tối đa 15MB).');return}
+  toast('Đang tải ảnh lên…');
+  try{const p=await resizeImg(file,800,.82);await sendImg(id,{mime:p.mime,data:p.data},'✅ Đã tải ảnh lên Google Drive và lưu vào cột Ảnh')}
+  catch(e){toast(e.message||'Không xử lý được ảnh')}
+}
+const delImg=id=>{if(confirm('Xóa ảnh của món này? (Món sẽ dùng ảnh trong thư mục images/ nếu có, hoặc ô chữ viết tắt)'))sendImg(id,{clear:true},'Đã xóa ảnh món')};
 function buildAgentSave(){
   kitItems().forEach(x=>{if(A.sell[x.id]&&!A.sync[x.id])A.sync[x.id]=snapOf(x)}); /* món mới đã được đại lý đặt giá → coi như đã đối chiếu */
   const rows=agentRows(),sell={};
@@ -789,6 +836,8 @@ $('admBody').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='tab'){tab=b.dataset.t;renderAdmin()}
   else if(a==='retry')enterAdmin();
+  else if(a==='upImg')b.closest('tr').querySelector('input[type=file]').click();
+  else if(a==='delImg')delImg(b.closest('tr').dataset.id);
   else if(a==='export')openExport();
   else if(a==='save')doSave();
   else if(a==='reload')reloadPartner();
@@ -1031,17 +1080,23 @@ $('admBody').addEventListener('click',e=>{
 
 const EXP_FONTS=[['Be Vietnam Pro',400],['Be Vietnam Pro',500],['Be Vietnam Pro',600],['Be Vietnam Pro',700],['Be Vietnam Pro',800],['Playfair Display',700],['Playfair Display',800]];
 let EXP_BUSY=false,EXP_URLS=[],EXP_NOTE='';
-function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
-async function expImage(id,name){   /* ảnh món trong thư mục images/ (theo Mã món, rồi theo tên); nhớ kết quả trong phiên */
-  const key=String(id||slug(name)),c=imgCands(id,name),st=IMG_SS[key];
+function loadImg(src,cors){return new Promise(r=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+const isRemote=src=>{try{return new URL(src,location.href).origin!==location.origin}catch(e){return false}};
+async function proxyImg(src){   /* ảnh Google Drive bị chặn khi vẽ lên canvas → nhờ Apps Script lấy hộ */
+  const id=driveId(src);if(!id||!OWN)return null;
+  try{const r=await fetch(execUrl(OWN)+'?action=img&id='+encodeURIComponent(id)+'&t='+Date.now()),d=await r.json();return d.ok?await loadImg('data:'+d.mime+';base64,'+d.data):null}catch(e){return null}
+}
+async function expImage(id,name,ref){   /* cùng nguồn với menu khách: cột Ảnh → images/ (theo Mã món, rồi theo tên) */
+  const key=String(id||slug(name))+(ref?'~'+hs(String(ref)):''),c=imgCands(id,name,ref),st=IMG_SS[key];
   if(st===0)return null;
-  if(typeof st==='string'){const i=await loadImg(st);if(i)return i}
-  for(const src of c){const i=await loadImg(src);if(i){IMG_SS[key]=src;imgSave();return i}}
+  const tryLoad=async src=>{let i=await loadImg(src,isRemote(src));if(!i&&driveId(src))i=await proxyImg(src);return i};
+  if(typeof st==='string'){const i=await tryLoad(st);if(i)return i}
+  for(const src of c){const i=await tryLoad(src);if(i){IMG_SS[key]=src;imgSave();return i}}
   IMG_SS[key]=0;imgSave();return null;
 }
 function expItems(){
   const list=role==='bep'?kitchenPub(K.items):agentPub();
-  return list.filter(x=>x.price>0).map(x=>({id:x.id,name:x.name,cat:x.cat||'Khác',price:x.price,ing:x.ing||''}));
+  return list.filter(x=>x.price>0).map(x=>({id:x.id,name:x.name,cat:x.cat||'Khác',price:x.price,ing:x.ing||'',ref:x.img||''}));
 }
 function expSplit(groups){   /* ảnh quá dài thì tách thành nhiều ảnh (tối đa ~44 hàng thẻ mỗi ảnh) */
   const MAXR=44,pages=[];let cur=[],rows=0;
@@ -1090,7 +1145,7 @@ async function runExport(noImg){
     const items=expItems();
     if(!items.length){box.innerHTML='<div class="empty">Chưa có món nào đang hiện và có giá để xuất ảnh.</div>';return}
     await expFonts();
-    if(!noImg)await Promise.all(items.map(async it=>{it.img=await expImage(it.id,it.name)}));
+    if(!noImg)await Promise.all(items.map(async it=>{it.img=await expImage(it.id,it.name,it.ref)}));
     const sep=$('expSep').value;wr('kims-exp-sep',sep);
     const sh=curShop(),pages=expPages(items,sep);
     const cvs=MenuArt2.render((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},
