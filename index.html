@@ -327,9 +327,7 @@ const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d
 const IMG_DIR='images/';
 /* Ảnh riêng cho từng món: "Tên món": "đường dẫn ảnh" (tính từ vị trí file index.html) */
 const IMG_CUSTOM={
-  'Bánh dứa mini':'images/banh-dua-mini.png',
-  'Bánh Hành Phomai': 'images/banh-hanh-phomai.png',
-  'Bánh Quy Kẹp Marshmallow': 'images/banh-quy-kep-marshmallow.png'
+  'Bánh dứa mini':'../images/banh-dua-mini.png'
 };
 /* Ảnh lấy từ thư mục images/, thử lần lượt: IMG_CUSTOM → images/<Mã SP>.jpg|png|webp → images/<tên-món-không-dấu>.jpg|png|webp.
    Món nào chưa có ảnh thì hiện biểu tượng nhóm. Kết quả thử được nhớ trong phiên để không tải lại nhiều lần. */
@@ -1082,20 +1080,46 @@ $('admBody').addEventListener('click',e=>{
 
 const EXP_FONTS=[['Be Vietnam Pro',400],['Be Vietnam Pro',500],['Be Vietnam Pro',600],['Be Vietnam Pro',700],['Be Vietnam Pro',800],['Playfair Display',700],['Playfair Display',800]];
 let EXP_BUSY=false,EXP_URLS=[],EXP_NOTE='';
-function loadImg(src,cors){return new Promise(r=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+function loadImg(src,cors){return new Promise(r=>{const i=new Image();if(cors)i.crossOrigin='anonymous';i.referrerPolicy='no-referrer';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
 const isRemote=src=>{try{return new URL(src,location.href).origin!==location.origin}catch(e){return false}};
-async function proxyImg(src){   /* ảnh Google Drive bị chặn khi vẽ lên canvas → nhờ Apps Script lấy hộ */
-  const id=driveId(src);if(!id||!OWN)return null;
-  try{const r=await fetch(execUrl(OWN)+'?action=img&id='+encodeURIComponent(id)+'&t='+Date.now()),d=await r.json();return d.ok?await loadImg('data:'+d.mime+';base64,'+d.data):null}catch(e){return null}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let EXP_LH3_CORS=null;   /* nhớ trong lúc xuất: ảnh Drive có đọc trực tiếp được không (null = chưa biết) */
+async function proxyImg(src){   /* ảnh Google Drive bị chặn khi vẽ lên canvas → nhờ Apps Script lấy hộ (có thử lại khi Google/Apps Script bận) */
+  const id=driveId(src);if(!id||!OWN)return{img:null,why:'không có Apps Script để lấy hộ ảnh'};
+  let last='';
+  for(let k=0;k<3;k++){
+    try{
+      const r=await fetch(execUrl(OWN)+'?action=img&id='+encodeURIComponent(id)+'&t='+Date.now()),d=await r.json();
+      if(d.ok){const i=await loadImg('data:'+d.mime+';base64,'+d.data);if(i)return{img:i,why:''};last='ảnh tải về bị lỗi'}
+      else{last=d.error==='fetch'?('Google trả mã '+d.code+(d.code===403||d.code===404?': file chưa chia sẻ "Bất kỳ ai có đường liên kết" hoặc đã bị xóa':'')):(d.error||'lỗi');
+        if(d.error==='badid'||(d.error==='fetch'&&(d.code===403||d.code===404)))break}   /* lỗi chắc chắn: không thử lại */
+    }catch(e){last='không kết nối được Apps Script'}
+    await sleep(500*(k+1));
+  }
+  return{img:null,why:last};
 }
-async function expImage(id,name,ref){   /* cùng nguồn với menu khách: cột Ảnh → images/ (theo Mã món, rồi theo tên) */
-  const key=String(id||slug(name))+(ref?'~'+hs(String(ref)):''),c=imgCands(id,name,ref),st=IMG_SS[key];
-  if(st===0)return null;
-  const tryLoad=async src=>{let i=await loadImg(src,isRemote(src));if(!i&&driveId(src))i=await proxyImg(src);return i};
-  if(typeof st==='string'){const i=await tryLoad(st);if(i)return i}
-  for(const src of c){const i=await tryLoad(src);if(i){IMG_SS[key]=src;imgSave();return i}}
-  IMG_SS[key]=0;imgSave();return null;
+async function tryLoad(src){
+  const remote=isRemote(src),dr=!!driveId(src);
+  if(dr&&EXP_LH3_CORS===false)return proxyImg(src);
+  const i=await loadImg(src,remote);
+  if(i){if(dr)EXP_LH3_CORS=true;return{img:i,why:''}}
+  if(dr){if(EXP_LH3_CORS===null)EXP_LH3_CORS=false;return proxyImg(src)}
+  return{img:null,why:remote?'ảnh nằm ở trang web khác và không cho phép dùng để xuất ảnh (hãy tải ảnh lên bằng nút 📷 hoặc để trong thư mục images/)':'không tìm thấy file ảnh theo đường dẫn'};
 }
+/* cùng nguồn với menu khách: cột Ảnh → images/ (theo Mã món, rồi theo tên). Chỉ nhớ KẾT QUẢ TỐT, không bao giờ nhớ "không có ảnh" (lỗi tạm thời không được làm mất ảnh). */
+async function expImage(id,name,ref){
+  const key=String(id||slug(name))+(ref?'~'+hs(String(ref)):''),st=IMG_SS[key],order=[];
+  if(typeof st==='string')order.push(st);
+  imgCands(id,name,ref).forEach(x=>{if(!order.includes(x))order.push(x)});
+  let whyRef='';
+  for(const src of order){
+    const r=await tryLoad(src);
+    if(r.img){IMG_SS[key]=src;imgSave();return{img:r.img,why:''}}
+    if(ref&&src===imgRef(ref))whyRef=r.why||'không đọc được ảnh';
+  }
+  return{img:null,why:ref?whyRef:''};   /* món chưa gắn ảnh và không có trong images/ là bình thường, không báo lỗi */
+}
+async function expPool(list,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,list.length)},async()=>{while(i<list.length){const it=list[i++];await fn(it)}}))}
 function expItems(){
   const list=role==='bep'?kitchenPub(K.items):agentPub();
   return list.filter(x=>x.price>0).map(x=>({id:x.id,name:x.name,cat:x.cat||'Khác',price:x.price,ing:x.ing||'',ref:x.img||''}));
@@ -1147,7 +1171,7 @@ async function runExport(noImg){
     const items=expItems();
     if(!items.length){box.innerHTML='<div class="empty">Chưa có món nào đang hiện và có giá để xuất ảnh.</div>';return}
     await expFonts();
-    if(!noImg)await Promise.all(items.map(async it=>{it.img=await expImage(it.id,it.name,it.ref)}));
+    if(!noImg){EXP_LH3_CORS=null;await expPool(items,4,async it=>{const r=await expImage(it.id,it.name,it.ref);it.img=r.img;it.why=r.why})}   /* tối đa 4 ảnh cùng lúc để Apps Script không bị quá tải */
     const sep=$('expSep').value;wr('kims-exp-sep',sep);
     const sh=curShop(),pages=expPages(items,sep);
     const cvs=MenuArt2.render((w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},
@@ -1156,10 +1180,11 @@ async function runExport(noImg){
     const urls=[];for(const cv of cvs)urls.push(await canvasUrl(cv));
     const base=slug(sh.name||'menu-tet');
     box.innerHTML=(EXP_NOTE?`<p class="hint neg">${EXP_NOTE}</p>`:'')+
-      `<p class="hint">${items.length} món · ${cvs.length} ảnh (${cvs.map(c=>c.width+'×'+c.height).join(', ')}).${dirty()?' <b>Có thay đổi chưa lưu</b>: ảnh dùng dữ liệu đang chỉnh trên trang.':''}</p><div class="exp-grid">`+
+      `<p class="hint">${items.length} món (${items.filter(i=>i.img).length} món có ảnh) · ${cvs.length} ảnh (${cvs.map(c=>c.width+'×'+c.height).join(', ')}).${dirty()?' <b>Có thay đổi chưa lưu</b>: ảnh dùng dữ liệu đang chỉnh trên trang.':''}</p>`+
+      (items.filter(i=>!i.img&&i.why).length?`<div class="hint neg" style="margin:6px 0"><b>⚠ ${items.filter(i=>!i.img&&i.why).length} món có đường dẫn ảnh nhưng không đọc được khi xuất</b> (menu chính vẫn có thể hiện ảnh nếu trình duyệt của bạn đang đăng nhập Google, còn khách và ảnh xuất thì cần ảnh công khai):<br>${items.filter(i=>!i.img&&i.why).slice(0,12).map(f=>'• <b>'+esc(f.id)+'</b> '+esc(f.name)+': '+esc(f.why)).join('<br>')}${items.filter(i=>!i.img&&i.why).length>12?'<br>…':''}</div>`:'')+`<div class="exp-grid">`+
       urls.map((u,i)=>`<div class="exp-item"><img src="${u}" alt="Ảnh menu ${i+1}"><a class="btn btn-red" download="${base}-menu-tet-2027-${i+1}.png" href="${u}">⬇ Tải ảnh ${i+1}</a></div>`).join('')+'</div>'+
       (urls.length>1?'<div class="row2" style="margin-top:14px"><button class="btn btn-green" data-a="expAll">⬇ Tải tất cả</button></div>':'');
-    window.__exp={pages:cvs.map(c=>({w:c.width,h:c.height})),items:items.length,withImg:items.filter(i=>i.img).length,noImg:!!noImg};
+    window.__exp={pages:cvs.map(c=>({w:c.width,h:c.height})),items:items.length,withImg:items.filter(i=>i.img).length,noImg:!!noImg,fails:items.filter(i=>!i.img&&i.why).map(f=>({id:f.id,why:f.why}))};
   }catch(e){
     if(!noImg&&/security|tainted/i.test(String(e&&(e.name+' '+e.message)))){   /* mở trang từ file trên máy: trình duyệt chặn ảnh món → vẽ lại không có ảnh */
       EXP_BUSY=false;EXP_NOTE='Trình duyệt đang chặn ảnh món vì bạn mở trang trực tiếp từ file trên máy. Ảnh dưới đây chưa có ảnh món. Hãy mở trang qua địa chỉ web (https://…) để xuất ảnh có ảnh món.';
